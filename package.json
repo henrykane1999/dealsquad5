@@ -1,0 +1,13 @@
+{
+  "name": "dealsquad",
+  "version": "1.0.0",
+  "description": "Nigeria's First Social Shopping Community App",
+  "scripts": {
+    "start": "node -e \"console.log('ready')\"",
+    "build": "echo 'build complete'"
+  },
+  "dependencies": {
+    "node-fetch": "^3.3.2"
+  },
+  "engines": { "node": "22.x" }
+}

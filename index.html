@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DealSquad — Nigeria's Social Shopping Community</title>
+<meta name="description" content="Find deals. Squad up. Earn real money. Nigeria's #1 social shopping app.">
+<meta name="theme-color" content="#ff4500">
+<link rel="manifest" href="/manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<style>
+:root{
+  --ink:#0a0a0a;--ink2:#3a3a3a;--ink3:#767676;--ink4:#b4b4b4;
+  --bg:#f4f3ef;--card:#ffffff;--border:#e6e3dd;
+  --orange:#ff4500;--orange2:#e03c00;--os:#fff3ee;
+  --green:#00875a;--gs:#e6f7f1;
+  --blue:#3b5bdb;--bs:#edf2ff;
+  --purple:#7c3aed;--ps:#f3f0ff;
+  --yellow:#f59e0b;--red:#e63950;
+  --r:12px;--r2:18px;
+  --sh:0 1px 3px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.04);
+  --shm:0 4px 24px rgba(0,0,0,.09);
+  --shl:0 12px 48px rgba(0,0,0,.15);
+  --fd:'Syne',sans-serif;--fb:'DM Sans',sans-serif;--fm:'DM Mono',monospace;
+  --navh:56px;--bnh:62px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent;}
+body{font-family:var(--fb);background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+a,button{font-family:inherit;cursor:pointer;text-decoration:none;}
+img{display:block;max-width:100%;}
+input,textarea,select{font-family:inherit;}
+h1,h2,h3,h4{font-family:var(--fd);letter-spacing:-.03em;}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-thumb{background:#d0cdc6;border-radius:10px;}
+.hide{display:none!important;}
+.pill{display:inline-flex;align-items:center;gap:3px;border-radius:20px;padding:3px 9px;font-size:10px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;}
+.pill-o{background:var(--os);color:var(--orange);}
+.pill-g{background:var(--gs);color:var(--green);}
+.pill-r{background:#fef2f2;color:var(--red);}
+#toast{position:fixed;bottom:calc(var(--bnh)+14px);left:50%;transform:translateX(-50%) translateY(10px);background:#0a0a0a;color:#fff;padding:11px 20px;border-radius:10px;font-size:13px;font-weight:500;z-index:9999;opacity:0;pointer-events:none;transition:.25s ease;white-space:nowrap;max-width:calc(100vw - 32px);text-align:center;box-shadow:var(--shl);}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#install-bar{background:linear-gradient(90deg,#0a0a0a,#1c1030);color:#fff;padding:9px 16px;display:none;align-items:center;justify-content:center;gap:10px;font-size:12px;}
+#install-bar.show{display:flex;}
+.ib-btn{background:var(--orange);color:#fff;border:none;border-radius:6px;padding:5px 14px;font-size:11px;font-weight:700;cursor:pointer;}
+.ib-x{background:none;border:none;color:rgba(255,255,255,.4);font-size:18px;cursor:pointer;}
+/* APP BAR */
+.app-bar{background:rgba(255,255,255,.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:500;height:var(--navh);display:flex;align-items:center;padding:0 14px;gap:10px;}
+.logo{font-family:var(--fd);font-size:22px;font-weight:900;letter-spacing:-.06em;cursor:pointer;flex-shrink:0;}
+.logo em{color:var(--orange);font-style:normal;}
+.bar-search{flex:1;max-width:420px;position:relative;}
+.bar-search input{width:100%;height:36px;border:1.5px solid var(--border);border-radius:20px;padding:0 34px 0 14px;font-size:13px;outline:none;background:var(--bg);transition:.2s;}
+.bar-search input:focus{border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px rgba(255,69,0,.07);}
+.bar-search .si{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--ink4);pointer-events:none;}
+.bar-right{margin-left:auto;display:flex;align-items:center;gap:6px;}
+.ico-btn{width:36px;height:36px;border-radius:50%;border:none;background:transparent;font-size:18px;display:flex;align-items:center;justify-content:center;transition:.15s;position:relative;}
+.ico-btn:hover{background:var(--bg);}
+.ico-btn .bdg{position:absolute;top:1px;right:1px;background:var(--orange);color:#fff;border-radius:50%;width:15px;height:15px;font-size:8px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;}
+.btn-pri{background:var(--orange);color:#fff;border:none;border-radius:9px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;}
+.btn-pri:hover{background:var(--orange2);transform:translateY(-1px);}
+.btn-dark{background:var(--ink);color:#fff;border:none;border-radius:9px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;}
+.btn-dark:hover{background:#222;}
+.btn-ghost{background:none;border:1.5px solid var(--border);border-radius:9px;padding:7px 14px;font-size:13px;font-weight:500;cursor:pointer;transition:.15s;color:var(--ink2);}
+.btn-ghost:hover{border-color:var(--ink);color:var(--ink);}
+.btn-green{background:var(--green);color:#fff;border:none;border-radius:9px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;}
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;height:var(--bnh);background:rgba(255,255,255,.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;z-index:500;padding-bottom:env(safe-area-inset-bottom);}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:none;background:none;cursor:pointer;padding:6px 2px;position:relative;}
+.bn-i{font-size:21px;line-height:1;transition:transform .2s cubic-bezier(.34,1.56,.64,1);}
+.bn-l{font-size:9px;font-weight:600;color:var(--ink4);letter-spacing:.04em;text-transform:uppercase;transition:.15s;}
+.bn.on .bn-i{transform:scale(1.15);}
+.bn.on .bn-l{color:var(--orange);}
+.bn .bdg{position:absolute;top:4px;right:calc(50% - 18px);background:var(--orange);color:#fff;border-radius:10px;padding:1px 5px;font-size:8px;font-weight:800;}
+/* MAIN */
+.main{min-height:calc(100vh - var(--navh) - var(--bnh));padding-bottom:calc(var(--bnh) + 12px);}
+.view{display:none;}
+.view.active{display:block;}
+/* SKELETONS */
+.sk{background:linear-gradient(90deg,#f0ede8 25%,#e6e2db 50%,#f0ede8 75%);background-size:200% 100%;animation:sk 1.4s infinite;border-radius:var(--r2);}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* FEED */
+.feed-tabs{display:flex;gap:5px;overflow-x:auto;padding:10px 14px 12px;border-bottom:1px solid var(--border);}
+.feed-tabs::-webkit-scrollbar{display:none;}
+.ftab{font-size:12px;font-weight:600;border:1.5px solid var(--border);border-radius:20px;padding:5px 14px;white-space:nowrap;cursor:pointer;background:none;transition:.15s;flex-shrink:0;}
+.ftab.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.hot-wrap{padding:14px 14px 0;}
+.hot-title{font-family:var(--fd);font-size:17px;font-weight:800;letter-spacing:-.04em;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.hot-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;}
+.hot-scroll::-webkit-scrollbar{display:none;}
+.hot-chip{flex-shrink:0;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;width:150px;cursor:pointer;transition:.2s;}
+.hot-chip:hover{border-color:var(--orange);}
+.hc-store{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin-bottom:3px;}
+.hc-name{font-size:11px;font-weight:600;line-height:1.3;margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.hc-price{font-family:var(--fm);font-size:14px;font-weight:500;color:var(--orange);}
+.dgrid{padding:12px 12px 0;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+@media(min-width:600px){.dgrid{grid-template-columns:repeat(3,1fr);}}
+@media(min-width:1000px){.dgrid{grid-template-columns:repeat(4,1fr);padding:16px 16px 0;gap:14px;}}
+.dcard{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;transition:transform .2s,box-shadow .2s;}
+.dcard:hover{transform:translateY(-2px);box-shadow:var(--shm);}
+.dc-img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#f0ede8;}
+.dc-body{padding:10px 12px 8px;}
+.dc-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+.dc-store{font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);}
+.dc-disc{font-size:9px;font-weight:700;background:var(--orange);color:#fff;border-radius:4px;padding:2px 6px;}
+.dc-name{font-size:13px;font-weight:600;line-height:1.35;margin-bottom:7px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.dc-prices{display:flex;align-items:baseline;gap:7px;margin-bottom:9px;}
+.dc-price{font-family:var(--fm);font-size:18px;font-weight:500;}
+.dc-orig{font-family:var(--fm);font-size:11px;color:var(--ink4);text-decoration:line-through;}
+.dc-actions{display:flex;gap:5px;flex-wrap:wrap;}
+.dca-buy{background:var(--ink);color:#fff;border:none;border-radius:7px;padding:7px 12px;font-size:11px;font-weight:600;cursor:pointer;transition:.15s;}
+.dca-sm{background:none;border:1px solid var(--border);border-radius:7px;padding:6px 9px;font-size:11px;font-weight:600;cursor:pointer;transition:.15s;color:var(--ink2);}
+.dca-squad{background:var(--bs);color:var(--blue);border:none;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:600;cursor:pointer;}
+.dc-footer{padding:8px 12px 10px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.dc-poster{display:flex;align-items:center;gap:6px;}
+.dp-av{width:24px;height:24px;border-radius:50%;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.dp-name{font-size:11px;font-weight:600;color:var(--ink2);}
+.dp-time{font-size:9px;color:var(--ink4);}
+.dc-stats{display:flex;gap:1px;}
+.stat-b{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--ink3);background:none;border:none;cursor:pointer;padding:4px 7px;border-radius:7px;transition:.15s;}
+.stat-b:hover{background:var(--bg);}
+.stat-b.on{color:var(--orange);}
+/* SQUAD */
+.squad-hero{background:linear-gradient(135deg,#0a0a0a,#180d30);color:#fff;padding:22px 16px 18px;position:relative;overflow:hidden;}
+.squad-hero::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 85% 50%,rgba(255,69,0,.18),transparent 70%);pointer-events:none;}
+.sh-title{font-family:var(--fd);font-size:26px;font-weight:900;letter-spacing:-.05em;margin-bottom:4px;position:relative;z-index:1;}
+.sh-title em{color:var(--orange);font-style:normal;}
+.sh-sub{font-size:12px;opacity:.55;margin-bottom:14px;position:relative;z-index:1;line-height:1.5;}
+.sh-stats{display:flex;gap:24px;position:relative;z-index:1;}
+.shs .v{font-family:var(--fd);font-size:22px;font-weight:800;letter-spacing:-.04em;}
+.shs .v em{color:var(--orange);font-style:normal;}
+.shs .l{font-size:9px;text-transform:uppercase;letter-spacing:.05em;opacity:.45;margin-top:1px;}
+.sq-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:10px;}
+.sqc-head{padding:12px 14px 8px;display:flex;align-items:flex-start;gap:10px;}
+.sqc-img{width:68px;height:68px;border-radius:10px;object-fit:cover;background:#f0ede8;flex-shrink:0;}
+.sqc-info{flex:1;min-width:0;}
+.sqc-store{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin-bottom:3px;}
+.sqc-name{font-size:14px;font-weight:700;line-height:1.3;margin-bottom:5px;}
+.sqc-prices{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;}
+.sqc-price{font-family:var(--fm);font-size:17px;font-weight:500;}
+.sqc-orig{font-family:var(--fm);font-size:11px;color:var(--ink4);text-decoration:line-through;}
+.sqc-save{background:var(--gs);color:var(--green);font-size:10px;font-weight:700;border-radius:5px;padding:2px 7px;}
+.sqc-prog-wrap{padding:0 14px 10px;}
+.sqc-prog-lbl{display:flex;justify-content:space-between;font-size:11px;margin-bottom:5px;}
+.sqc-bar{height:7px;background:#f0ede8;border-radius:10px;overflow:hidden;}
+.sqc-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--yellow));border-radius:10px;transition:width .4s;}
+.sqc-members{display:flex;margin-top:7px;align-items:center;}
+.sqc-av{width:22px;height:22px;border-radius:50%;border:2px solid #fff;color:#fff;font-size:8px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-left:-5px;}
+.sqc-av:first-child{margin-left:0;}
+.sqc-av-lbl{font-size:10px;color:var(--ink3);margin-left:6px;}
+.sqc-foot{padding:10px 14px 12px;border-top:1px solid var(--border);display:flex;gap:7px;}
+.sqc-join{flex:1;background:var(--orange);color:#fff;border:none;border-radius:9px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;}
+.sqc-join:hover{background:var(--orange2);}
+.sqc-share{background:var(--bg);border:1.5px solid var(--border);border-radius:9px;padding:10px 12px;font-size:14px;cursor:pointer;}
+/* LIVE DROPS */
+.live-hero{background:linear-gradient(135deg,#1a0a00,#3d0000);color:#fff;padding:20px 16px 16px;position:relative;overflow:hidden;}
+.live-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 30% 50%,rgba(255,69,0,.25),transparent);pointer-events:none;}
+.lh-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,69,0,.25);border:1px solid rgba(255,69,0,.4);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;margin-bottom:10px;position:relative;z-index:1;}
+.lh-dot{width:7px;height:7px;background:var(--orange);border-radius:50%;animation:livePulse 1.2s ease-in-out infinite;}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.lh-title{font-family:var(--fd);font-size:24px;font-weight:900;letter-spacing:-.05em;margin-bottom:4px;position:relative;z-index:1;}
+.lh-sub{font-size:12px;opacity:.55;position:relative;z-index:1;}
+.live-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:10px;}
+.lc-stream{position:relative;background:#0a0a0a;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.lc-placeholder{display:flex;flex-direction:column;align-items:center;gap:8px;color:rgba(255,255,255,.35);}
+.lc-live-badge{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-size:9px;font-weight:800;padding:3px 9px;border-radius:5px;display:flex;align-items:center;gap:4px;}
+.lc-viewers{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font-size:10px;font-weight:600;padding:3px 9px;border-radius:5px;}
+.lc-body{padding:12px 14px 8px;}
+.lc-vendor{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.lc-vav{width:32px;height:32px;border-radius:50%;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.lc-vname{font-size:13px;font-weight:700;}
+.lc-vsub{font-size:10px;color:var(--ink3);}
+.lc-title{font-size:15px;font-weight:700;letter-spacing:-.02em;margin-bottom:6px;}
+.lc-deal{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.lc-price{font-family:var(--fm);font-size:22px;font-weight:500;color:var(--orange);}
+.lc-orig{font-family:var(--fm);font-size:13px;color:var(--ink4);text-decoration:line-through;}
+.lc-timer{background:var(--os);border:1px solid rgba(255,69,0,.2);border-radius:8px;padding:6px 12px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--orange);}
+.lc-foot{padding:10px 14px 12px;border-top:1px solid var(--border);display:flex;gap:7px;align-items:center;}
+.lc-chat{flex:1;border:1.5px solid var(--border);border-radius:9px;padding:8px 12px;font-size:12px;outline:none;background:var(--bg);}
+.lc-chat:focus{border-color:var(--orange);}
+.golive-btn{background:linear-gradient(135deg,var(--red),#c9001b);color:#fff;border:none;border-radius:10px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.15s;}
+.golive-btn:hover{opacity:.9;}
+/* VENDORS */
+.vendor-hero{background:linear-gradient(135deg,#0a1628,#1a2d4a);color:#fff;padding:22px 16px 18px;}
+.vh-title{font-family:var(--fd);font-size:26px;font-weight:900;letter-spacing:-.05em;margin-bottom:4px;}
+.vh-title em{color:var(--orange);font-style:normal;}
+.vh-sub{font-size:12px;opacity:.55;margin-bottom:14px;line-height:1.5;}
+.vh-plans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.vhp{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;text-align:center;cursor:pointer;transition:.15s;}
+.vhp.sel{background:rgba(255,69,0,.2);border-color:var(--orange);}
+.vhp-name{font-family:var(--fd);font-size:12px;font-weight:700;margin-bottom:3px;}
+.vhp-price{font-family:var(--fm);font-size:15px;font-weight:500;color:var(--orange);}
+.vhp-desc{font-size:9px;opacity:.5;margin-top:3px;}
+.vc{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;margin-bottom:10px;}
+.vc-head{padding:14px;display:flex;align-items:center;gap:12px;}
+.vc-logo{width:52px;height:52px;border-radius:var(--r);color:#fff;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:var(--fd);flex-shrink:0;}
+.vc-info{flex:1;}
+.vc-name{font-family:var(--fd);font-size:16px;font-weight:800;letter-spacing:-.03em;}
+.vc-meta{font-size:11px;color:var(--ink3);margin-top:2px;}
+.vc-badge{font-size:9px;font-weight:700;background:var(--bs);color:var(--blue);border-radius:5px;padding:2px 7px;display:inline-flex;align-items:center;gap:3px;margin-top:4px;}
+.vc-follow{background:var(--ink);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap;}
+.vc-follow.on{background:var(--bg);color:var(--ink);border:1.5px solid var(--border);}
+.vc-deals{display:flex;gap:8px;overflow-x:auto;padding:0 14px 14px;}
+.vc-deals::-webkit-scrollbar{display:none;}
+.vcd{flex-shrink:0;width:110px;background:var(--bg);border-radius:var(--r);overflow:hidden;border:1px solid var(--border);}
+.vcd-img{width:110px;height:75px;object-fit:cover;background:#f0ede8;}
+.vcd-info{padding:6px 8px 8px;}
+.vcd-name{font-size:10px;font-weight:600;line-height:1.3;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.vcd-price{font-family:var(--fm);font-size:12px;font-weight:500;color:var(--orange);}
+/* EARN */
+.earn-hero{background:linear-gradient(135deg,#003d27,#006644);color:#fff;padding:22px 16px 18px;}
+.eh-title{font-family:var(--fd);font-size:26px;font-weight:900;letter-spacing:-.05em;margin-bottom:4px;}
+.eh-sub{font-size:12px;opacity:.6;margin-bottom:14px;line-height:1.5;}
+.wallet-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px;}
+.wc-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;opacity:.6;}
+.wc-bal{font-family:var(--fm);font-size:34px;font-weight:500;letter-spacing:-.04em;margin-top:3px;}
+.wc-sub{font-size:11px;opacity:.5;margin-top:3px;}
+.wc-actions{display:flex;gap:7px;margin-top:12px;}
+.wc-btn{flex:1;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:8px;padding:9px;font-size:11px;font-weight:600;cursor:pointer;transition:.15s;}
+.wc-btn:hover{background:rgba(255,255,255,.22);}
+.earn-ways{padding:14px 14px 0;}
+.ew-title{font-family:var(--fd);font-size:16px;font-weight:700;letter-spacing:-.03em;margin-bottom:10px;}
+.ew-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;cursor:pointer;transition:.15s;}
+.ew-card:hover{border-color:var(--green);background:var(--gs);}
+.ew-ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.ew-body{flex:1;}
+.ew-name{font-size:13px;font-weight:700;margin-bottom:2px;}
+.ew-desc{font-size:11px;color:var(--ink3);line-height:1.4;}
+.ew-rew{font-family:var(--fm);font-size:14px;font-weight:500;color:var(--green);flex-shrink:0;}
+.lb-wrap{padding:14px;}
+.lb-title{font-family:var(--fd);font-size:16px;font-weight:700;letter-spacing:-.03em;margin-bottom:10px;}
+.lb-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.lb-rank{font-family:var(--fd);font-size:17px;font-weight:800;width:26px;text-align:center;color:var(--ink4);}
+.lb-rank.top{color:var(--yellow);}
+.lb-av{width:36px;height:36px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.lb-name{flex:1;font-size:13px;font-weight:600;}
+.lb-sub{font-size:10px;color:var(--ink3);}
+.lb-amt{font-family:var(--fm);font-size:13px;font-weight:500;color:var(--green);}
+/* SEARCH */
+.search-wrap{padding:14px;}
+.search-lg{width:100%;border:2px solid var(--border);border-radius:14px;padding:13px 16px;font-size:15px;outline:none;transition:.2s;background:var(--card);}
+.search-lg:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(255,69,0,.07);}
+.s-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+.s-chip{font-size:12px;padding:6px 14px;border:1.5px solid var(--border);border-radius:20px;cursor:pointer;transition:.15s;background:var(--card);}
+.s-chip:hover{border-color:var(--orange);color:var(--orange);background:var(--os);}
+/* PROFILE */
+.prof-cover{height:110px;background:linear-gradient(135deg,#0a0a0a,#2a1005);}
+.prof-av-wrap{position:relative;margin-top:-34px;padding:0 14px 0;}
+.prof-av{width:68px;height:68px;border-radius:50%;border:4px solid var(--bg);color:#fff;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;font-family:var(--fd);}
+.prof-info{padding:10px 14px 12px;}
+.prof-name{font-family:var(--fd);font-size:20px;font-weight:800;letter-spacing:-.04em;}
+.prof-handle{font-size:13px;color:var(--ink3);margin-top:2px;}
+.prof-bio{font-size:13px;color:var(--ink2);margin-top:7px;line-height:1.5;}
+.prof-stats{display:flex;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-top:14px;}
+.ps{flex:1;text-align:center;padding:12px 6px;}
+.ps-val{font-family:var(--fd);font-size:20px;font-weight:800;letter-spacing:-.04em;}
+.ps-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink3);margin-top:1px;}
+.prof-actions{display:flex;gap:7px;padding:12px 14px;}
+.ptabs{display:flex;border-bottom:1px solid var(--border);}
+.ptab{flex:1;padding:11px;text-align:center;font-size:12px;font-weight:600;color:var(--ink3);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:.15s;}
+.ptab.on{color:var(--orange);border-bottom-color:var(--orange);}
+.pcontent{padding:12px;}
+.sip{padding:40px 20px;text-align:center;}
+.sip-ico{font-size:60px;margin-bottom:16px;}
+.sip-title{font-family:var(--fd);font-size:22px;font-weight:800;letter-spacing:-.04em;margin-bottom:8px;}
+.sip-desc{font-size:14px;color:var(--ink3);margin-bottom:22px;line-height:1.5;}
+.empty{padding:40px 20px;text-align:center;}
+.empty-ico{font-size:44px;margin-bottom:12px;}
+.empty-title{font-family:var(--fd);font-size:18px;font-weight:800;letter-spacing:-.04em;margin-bottom:6px;}
+.empty-desc{font-size:13px;color:var(--ink3);margin-bottom:16px;line-height:1.5;}
+/* MODALS */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:900;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
+.mbg.open{display:flex;}
+@media(min-width:600px){.mbg{align-items:center;}}
+.modal{background:var(--card);border-radius:20px 20px 0 0;width:100%;max-height:90vh;overflow-y:auto;box-shadow:var(--shl);animation:mUp .26s cubic-bezier(.34,1.2,.64,1);}
+@media(min-width:600px){.modal{border-radius:20px;width:min(500px,95vw);max-height:88vh;animation:mFade .2s ease;}}
+@keyframes mUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes mFade{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.mhandle{width:34px;height:4px;background:var(--border);border-radius:10px;margin:10px auto 0;}
+.mhead{padding:14px 18px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.mtitle{font-family:var(--fd);font-size:19px;font-weight:800;letter-spacing:-.04em;}
+.mclose{width:28px;height:28px;border-radius:50%;border:none;background:var(--bg);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.mbody{padding:18px;}
+.fg{margin-bottom:13px;}
+.flbl{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-bottom:5px;display:block;}
+.finput{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:10px 13px;font-size:14px;outline:none;transition:.2s;background:var(--bg);}
+.finput:focus{border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px rgba(255,69,0,.07);}
+textarea.finput{resize:vertical;min-height:76px;line-height:1.5;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.atabs{display:flex;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:18px;}
+.atab{flex:1;padding:9px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;border:none;background:none;transition:.15s;}
+.atab.on{background:var(--ink);color:#fff;}
+.share-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;}
+.shi{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border-radius:var(--r);cursor:pointer;transition:.15s;border:1px solid transparent;}
+.shi:hover{background:var(--bg);border-color:var(--border);}
+.shi-ico{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.shi-lbl{font-size:9px;font-weight:600;color:var(--ink3);}
+.sq-sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:5px;}
+.sz-btn{padding:9px;text-align:center;border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s;background:none;}
+.sz-btn.on{background:var(--os);border-color:var(--orange);color:var(--orange);}
+.sq-prev{background:var(--bg);border-radius:10px;padding:12px 14px;margin-bottom:13px;display:none;}
+.sp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.sp-lbl{font-size:12px;color:var(--ink2);}
+.sp-val{font-family:var(--fm);font-size:13px;font-weight:500;}
+/* AI CHAT */
+.ai-fab{position:fixed;bottom:calc(var(--bnh)+12px);right:14px;z-index:400;}
+.ai-btn{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--purple),#5b21b6);color:#fff;border:none;font-size:20px;cursor:pointer;box-shadow:0 4px 20px rgba(124,58,237,.35);transition:.2s;display:flex;align-items:center;justify-content:center;}
+.ai-btn:hover{transform:scale(1.08);}
+.ai-win{position:absolute;bottom:60px;right:0;width:min(310px,88vw);max-height:430px;background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shl);display:none;flex-direction:column;overflow:hidden;}
+.ai-win.open{display:flex;}
+.ai-head{background:linear-gradient(135deg,var(--purple),#5b21b6);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:9px;}
+.ai-hname{font-family:var(--fd);font-size:14px;font-weight:700;}
+.ai-hsub{font-size:9px;opacity:.55;}
+.ai-hclose{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.55);font-size:17px;cursor:pointer;}
+.ai-msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:7px;}
+.ai-msg{max-width:84%;padding:8px 11px;font-size:12px;line-height:1.5;border-radius:11px;}
+.ai-msg.u{background:var(--ink);color:#fff;border-radius:11px 11px 2px 11px;align-self:flex-end;}
+.ai-msg.b{background:var(--bg);border:1px solid var(--border);border-radius:11px 11px 11px 2px;align-self:flex-start;}
+.ai-typing{display:flex;gap:3px;padding:9px 11px;background:var(--bg);border:1px solid var(--border);border-radius:11px;width:fit-content;align-self:flex-start;}
+.ai-typing span{width:5px;height:5px;background:var(--ink4);border-radius:50%;animation:tdot 1.2s ease infinite;}
+.ai-typing span:nth-child(2){animation-delay:.2s;}
+.ai-typing span:nth-child(3){animation-delay:.4s;}
+@keyframes tdot{0%,100%{opacity:.3;transform:scale(1)}50%{opacity:1;transform:scale(1.2)}}
+.ai-in{padding:9px;border-top:1px solid var(--border);display:flex;gap:5px;}
+.ai-input{flex:1;border:1.5px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12px;outline:none;background:var(--bg);}
+.ai-input:focus{border-color:var(--purple);}
+.ai-send{background:var(--purple);color:#fff;border:none;border-radius:8px;padding:7px 12px;font-size:11px;font-weight:600;cursor:pointer;}
+.ni{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;cursor:pointer;}
+.ni:hover{background:var(--bg);}
+.ni.unread{background:#fffaf7;}
+.ni-ico{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.ni-title{font-size:13px;font-weight:600;margin-bottom:2px;}
+.ni-desc{font-size:11px;color:var(--ink3);line-height:1.4;}
+.ni-time{font-size:9px;color:var(--ink4);margin-top:3px;}
+@media(min-width:768px){.main{padding-bottom:16px;}.bnav{display:none;}.ai-fab{bottom:20px;right:20px;}}
+@media(max-width:767px){.bar-search{display:none;}}
+</style>
+</head>
+<body>
+
+<div id="install-bar">
+  <span>📱 Install DealSquad — free &amp; offline-ready</span>
+  <button class="ib-btn" onclick="installPWA()">Install App</button>
+  <button class="ib-x" onclick="this.closest('#install-bar').classList.remove('show')">✕</button>
+</div>
+
+<header class="app-bar">
+  <div class="logo" onclick="sv('feed')"><em>Deal</em>Squad</div>
+  <div class="bar-search">
+    <input type="text" placeholder="Search deals, squads, vendors…" oninput="onBarSearch(this.value)" id="bar-search">
+    <span class="si">🔍</span>
+  </div>
+  <div class="bar-right">
+    <button class="ico-btn" onclick="sv('search')">🔍</button>
+    <button class="ico-btn" onclick="openNotifs()">🔔<span class="bdg" id="notif-bdg" style="display:none">3</span></button>
+    <button class="ico-btn" onclick="openPostDeal()">✏️</button>
+    <button class="btn-pri" id="join-btn" onclick="openAuth()">Join Free</button>
+    <button class="ico-btn" id="user-btn" onclick="sv('profile')" style="display:none;font-size:12px;font-weight:700;"></button>
+  </div>
+</header>
+
+<main class="main">
+
+<!-- FEED -->
+<div class="view active" id="view-feed">
+  <div class="feed-tabs" id="feed-tabs">
+    <button class="ftab on" onclick="filterFeed('all',this)">🔥 For You</button>
+    <button class="ftab" onclick="filterFeed('Smartphones',this)">📱 Phones</button>
+    <button class="ftab" onclick="filterFeed('Laptops',this)">💻 Laptops</button>
+    <button class="ftab" onclick="filterFeed('Gaming',this)">🎮 Gaming</button>
+    <button class="ftab" onclick="filterFeed('Electronics',this)">📺 Electronics</button>
+    <button class="ftab" onclick="filterFeed('Appliances',this)">🏠 Appliances</button>
+    <button class="ftab" onclick="filterFeed('Fashion',this)">👗 Fashion</button>
+    <button class="ftab" onclick="filterFeed('Accessories',this)">🎧 Accessories</button>
+  </div>
+  <div class="hot-wrap" id="hot-wrap">
+    <div class="hot-title">⚡ Flash Deals
+      <button onclick="sv('live')" style="font-size:11px;font-weight:700;color:var(--red);background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:4px;">🔴 Live →</button>
+    </div>
+    <div class="hot-scroll" id="hot-scroll">
+      <div class="sk" style="width:150px;height:86px;flex-shrink:0;"></div>
+      <div class="sk" style="width:150px;height:86px;flex-shrink:0;"></div>
+      <div class="sk" style="width:150px;height:86px;flex-shrink:0;"></div>
+    </div>
+  </div>
+  <div class="dgrid" id="feed-grid">
+    <div class="sk" style="height:260px;"></div><div class="sk" style="height:260px;"></div>
+    <div class="sk" style="height:260px;"></div><div class="sk" style="height:260px;"></div>
+  </div>
+  <div class="empty hide" id="feed-empty">
+    <div class="empty-ico">🔍</div><div class="empty-title">No deals found</div>
+    <div class="empty-desc">Be the first to post here!</div>
+    <button class="btn-pri" onclick="openPostDeal()">+ Post a Deal</button>
+  </div>
+  <div style="text-align:center;padding:18px;" id="lm-wrap">
+    <button class="btn-ghost" onclick="loadMore()">Load More Deals</button>
+  </div>
+</div>
+
+<!-- SQUADS -->
+<div class="view" id="view-squad">
+  <div class="squad-hero">
+    <div class="sh-title">Squad Up, <em>Save Big</em> 💥</div>
+    <div class="sh-sub">Join friends for group discounts up to 30% off. Share your link, fill the squad, everyone saves.</div>
+    <div class="sh-stats">
+      <div class="shs"><div class="v"><em id="sq-cnt">0</em></div><div class="l">Active Squads</div></div>
+      <div class="shs"><div class="v"><em id="sq-mem">0</em></div><div class="l">Members In</div></div>
+      <div class="shs"><div class="v">₦<em id="sq-savd">0</em></div><div class="l">Total Saved</div></div>
+    </div>
+  </div>
+  <div style="padding:12px 12px 0;">
+    <button onclick="openCreateSquad()" class="btn-dark" style="width:100%;padding:12px;font-size:14px;border-radius:10px;">⚡ Start a New Squad Buy</button>
+  </div>
+  <div id="squads-list" style="padding:10px 12px 0;">
+    <div class="sk" style="height:200px;margin-bottom:10px;"></div>
+    <div class="sk" style="height:200px;"></div>
+  </div>
+  <div class="empty hide" id="squads-empty">
+    <div class="empty-ico">👥</div><div class="empty-title">No Squads Yet</div>
+    <div class="empty-desc">Start a squad buy and invite friends to unlock group discounts.</div>
+    <button class="btn-pri" onclick="openCreateSquad()">Start First Squad</button>
+  </div>
+</div>
+
+<!-- LIVE DROPS -->
+<div class="view" id="view-live">
+  <div class="live-hero">
+    <div class="lh-badge"><span class="lh-dot"></span> LIVE NOW</div>
+    <div class="lh-title">Live Deal Drops 🎥</div>
+    <div class="lh-sub">Vendors go live. Prices drop in real time. Buy before the timer runs out.</div>
+  </div>
+  <div style="padding:12px 12px 4px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+    <button class="golive-btn" onclick="openGoLive()">🔴 Go Live &amp; Drop a Deal</button>
+    <button class="btn-ghost" onclick="liveFilter('all')" id="lf-all" style="border-color:var(--ink);">All</button>
+    <button class="btn-ghost" onclick="liveFilter('Smartphones')" id="lf-phones">📱 Phones</button>
+    <button class="btn-ghost" onclick="liveFilter('Laptops')" id="lf-laptops">💻 Laptops</button>
+    <button class="btn-ghost" onclick="liveFilter('Gaming')" id="lf-gaming">🎮 Gaming</button>
+  </div>
+  <div id="live-grid" style="padding:8px 12px 0;">
+    <div class="sk" style="height:300px;margin-bottom:10px;"></div>
+    <div class="sk" style="height:300px;"></div>
+  </div>
+  <div class="empty hide" id="live-empty">
+    <div class="empty-ico">🎥</div><div class="empty-title">No Live Drops Right Now</div>
+    <div class="empty-desc">Be the first to go live and drop a deal!</div>
+    <button class="golive-btn" style="margin:0 auto;" onclick="openGoLive()">🔴 Go Live Now</button>
+  </div>
+</div>
+
+<!-- VENDORS -->
+<div class="view" id="view-vendors">
+  <div class="vendor-hero">
+    <div class="vh-title"><em>Verified</em> Vendors 🏪</div>
+    <div class="vh-sub">Shop directly from trusted Nigerian sellers. Verified, rated, reliable.</div>
+    <div class="vh-plans" id="vendor-plans">
+      <div class="vhp sel" onclick="selPlan('free',this)"><div class="vhp-name">Starter</div><div class="vhp-price">Free</div><div class="vhp-desc">5 listings</div></div>
+      <div class="vhp" onclick="selPlan('pro',this)"><div class="vhp-name">Pro</div><div class="vhp-price">₦5k/mo</div><div class="vhp-desc">Unlimited + badge</div></div>
+      <div class="vhp" onclick="selPlan('elite',this)"><div class="vhp-name">Elite</div><div class="vhp-price">₦15k/mo</div><div class="vhp-desc">Featured + live drops</div></div>
+    </div>
+    <button class="btn-pri" style="width:100%;padding:12px;font-size:14px;" onclick="openVendorSignup()">🏪 Open Your Storefront</button>
+  </div>
+  <div id="vendors-list" style="padding:10px 12px 0;">
+    <div class="sk" style="height:160px;margin-bottom:10px;"></div>
+    <div class="sk" style="height:160px;"></div>
+  </div>
+</div>
+
+<!-- EARN -->
+<div class="view" id="view-earn">
+  <div class="earn-hero">
+    <div class="eh-title">💰 Earn Real Money</div>
+    <div class="eh-sub">Post deals, build squads, refer friends. Cash out via Paystack anytime.</div>
+    <div class="wallet-card">
+      <div class="wc-lbl">Your DealCoins Balance</div>
+      <div class="wc-bal" id="earn-bal">₦0.00</div>
+      <div class="wc-sub">Lifetime earned: <strong id="earn-life">₦0</strong></div>
+      <div class="wc-actions">
+        <button class="wc-btn" onclick="openCashout()">💸 Cash Out</button>
+        <button class="wc-btn" onclick="openReferral()">🤝 Refer Friends</button>
+        <button class="wc-btn" onclick="shareApp()">📣 Share App</button>
+      </div>
+    </div>
+  </div>
+  <div class="earn-ways">
+    <div class="ew-title">Ways to Earn</div>
+    <div class="ew-card" onclick="openPostDeal()"><div class="ew-ico" style="background:var(--os);">🏹</div><div class="ew-body"><div class="ew-name">Post a Hot Deal</div><div class="ew-desc">Earn 2% commission every time someone buys through your link.</div></div><div class="ew-rew">2%</div></div>
+    <div class="ew-card" onclick="openCreateSquad()"><div class="ew-ico" style="background:var(--gs);">👥</div><div class="ew-body"><div class="ew-name">Start a Squad Buy</div><div class="ew-desc">Earn ₦500 for every Squad Buy you start that completes.</div></div><div class="ew-rew">₦500</div></div>
+    <div class="ew-card" onclick="sv('live')"><div class="ew-ico" style="background:#fef2f2;">🎥</div><div class="ew-body"><div class="ew-name">Run a Live Drop</div><div class="ew-desc">Sell live to the DealSquad community. Earn per item sold during your stream.</div></div><div class="ew-rew">Per sale</div></div>
+    <div class="ew-card" onclick="openReferral()"><div class="ew-ico" style="background:var(--bs);">🤝</div><div class="ew-body"><div class="ew-name">Refer a Friend</div><div class="ew-desc">You both earn ₦1,000 when your friend joins and makes their first buy.</div></div><div class="ew-rew">₦1,000</div></div>
+    <div class="ew-card" onclick="openVendorSignup()"><div class="ew-ico" style="background:var(--ps);">🏪</div><div class="ew-body"><div class="ew-name">Open a Vendor Store</div><div class="ew-desc">Sell your products to the DealSquad community. Starter plan is free.</div></div><div class="ew-rew">Free</div></div>
+  </div>
+  <div class="lb-wrap">
+    <div class="lb-title">🏆 Top Earners This Week</div>
+    <div id="earn-lb"><div class="sk" style="height:50px;margin-bottom:7px;"></div><div class="sk" style="height:50px;margin-bottom:7px;"></div><div class="sk" style="height:50px;"></div></div>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="view" id="view-search">
+  <div class="search-wrap">
+    <input type="text" class="search-lg" placeholder="🔍 Search deals, brands, vendors…" oninput="runSearch(this.value)" id="search-main">
+    <div id="search-trending" style="margin-top:14px;">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin-bottom:9px;">🔥 Trending</div>
+      <div class="s-chips">
+        <div class="s-chip" onclick="qs('iPhone 15')">iPhone 15</div>
+        <div class="s-chip" onclick="qs('Samsung Galaxy')">Samsung Galaxy</div>
+        <div class="s-chip" onclick="qs('PS5')">PS5</div>
+        <div class="s-chip" onclick="qs('laptop under 200k')">Laptop under 200k</div>
+        <div class="s-chip" onclick="qs('Airpods')">Airpods</div>
+        <div class="s-chip" onclick="qs('Smart TV')">Smart TV</div>
+        <div class="s-chip" onclick="qs('Generator')">Generator</div>
+        <div class="s-chip" onclick="qs('Tecno')">Tecno Phones</div>
+        <div class="s-chip" onclick="qs('Infinix')">Infinix</div>
+        <div class="s-chip" onclick="qs('gaming chair')">Gaming Chair</div>
+      </div>
+    </div>
+    <div style="margin-top:14px;"><div class="dgrid" id="search-grid" style="padding:0;"></div></div>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="view" id="view-profile">
+  <div id="prof-out">
+    <div class="sip">
+      <div class="sip-ico">👤</div>
+      <div class="sip-title">Join DealSquad</div>
+      <div class="sip-desc">Create your profile, track earnings, join squads and become a top Deal Hunter.</div>
+      <button class="btn-pri" style="width:100%;padding:13px;font-size:15px;" onclick="openAuth()">Create Free Account 🚀</button>
+      <button class="btn-ghost" style="width:100%;padding:12px;font-size:14px;margin-top:8px;" onclick="openAuth('login')">Already a member? Sign In</button>
+    </div>
+  </div>
+  <div id="prof-in" style="display:none;">
+    <div class="prof-cover"></div>
+    <div class="prof-av-wrap"><div class="prof-av" id="prof-av">DS</div></div>
+    <div class="prof-info">
+      <div class="prof-name" id="prof-name">Your Name</div>
+      <div class="prof-handle" id="prof-handle">@handle</div>
+      <div class="prof-bio" id="prof-bio">Deal hunter 🔥 | Finding the best prices in Nigeria</div>
+    </div>
+    <div class="prof-stats">
+      <div class="ps"><div class="ps-val" id="ps-deals">0</div><div class="ps-lbl">Deals</div></div>
+      <div class="ps"><div class="ps-val" id="ps-squads">0</div><div class="ps-lbl">Squads</div></div>
+      <div class="ps"><div class="ps-val" id="ps-earned">₦0</div><div class="ps-lbl">Earned</div></div>
+      <div class="ps"><div class="ps-val" id="ps-saved">₦0</div><div class="ps-lbl">Saved</div></div>
+    </div>
+    <div class="prof-actions">
+      <button class="btn-ghost" style="flex:1;" onclick="toast('Profile editing coming soon!')">Edit Profile</button>
+      <button class="btn-ghost" style="flex:1;" onclick="openReferral()">🤝 Refer & Earn</button>
+      <button class="btn-ghost" onclick="doSignOut()" style="padding:8px 12px;">↩</button>
+    </div>
+    <div class="ptabs">
+      <button class="ptab on" onclick="ptab('deals',this)">Deals Posted</button>
+      <button class="ptab" onclick="ptab('squads',this)">Squads</button>
+      <button class="ptab" onclick="ptab('saved',this)">Saved</button>
+    </div>
+    <div class="pcontent" id="pcontent">
+      <div class="empty"><div class="empty-ico">🏹</div><div class="empty-title">No Deals Yet</div><button class="btn-pri" onclick="openPostDeal()">Post a Deal</button></div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<nav class="bnav">
+  <button class="bn on" id="bn-feed" onclick="sv('feed')"><span class="bn-i">🏠</span><span class="bn-l">Feed</span></button>
+  <button class="bn" id="bn-squad" onclick="sv('squad')"><span class="bn-i">👥</span><span class="bn-l">Squads</span></button>
+  <button class="bn" id="bn-live" onclick="sv('live')"><span class="bn-i">🔴</span><span class="bn-l">Live</span><span class="bdg" id="live-bdg" style="display:none">!</span></button>
+  <button class="bn" id="bn-vendors" onclick="sv('vendors')"><span class="bn-i">🏪</span><span class="bn-l">Vendors</span></button>
+  <button class="bn" id="bn-earn" onclick="sv('earn')"><span class="bn-i">💰</span><span class="bn-l">Earn</span></button>
+  <button class="bn" id="bn-profile" onclick="sv('profile')"><span class="bn-i">👤</span><span class="bn-l">Me</span></button>
+</nav>
+
+<!-- AI FAB -->
+<div class="ai-fab">
+  <div class="ai-win" id="ai-win">
+    <div class="ai-head">
+      <div><div class="ai-hname">✨ SquadAI</div><div class="ai-hsub">Your personal deal finder</div></div>
+      <button class="ai-hclose" onclick="toggleAI()">✕</button>
+    </div>
+    <div class="ai-msgs" id="ai-msgs">
+      <div class="ai-msg b">Hey! 👋 I'm SquadAI. Ask me to find deals, compare prices, explain Squad Buys, or help you decide what to buy. What are you looking for?</div>
+    </div>
+    <div class="ai-in">
+      <input type="text" class="ai-input" id="ai-inp" placeholder="Ask me anything…" onkeydown="if(event.key==='Enter')sendAI()">
+      <button class="ai-send" onclick="sendAI()">➤</button>
+    </div>
+  </div>
+  <button class="ai-btn" onclick="toggleAI()" title="SquadAI">✨</button>
+</div>
+
+<!-- AUTH -->
+<div class="mbg" id="m-auth">
+  <div class="modal"><div class="mhandle"></div>
+    <div class="mhead"><div class="mtitle" id="m-auth-title">Join DealSquad</div><button class="mclose" onclick="cm('m-auth')">✕</button></div>
+    <div class="mbody">
+      <div class="atabs"><button class="atab on" id="at-su" onclick="atab('signup')">Sign Up</button><button class="atab" id="at-li" onclick="atab('login')">Sign In</button></div>
+      <div id="af-su">
+        <div class="fg"><label class="flbl">Full Name</label><input class="finput" id="a-name" type="text" placeholder="Chidi Okeke"></div>
+        <div class="fg"><label class="flbl">Username</label><input class="finput" id="a-uname" type="text" placeholder="chidi_deals"></div>
+        <div class="fg"><label class="flbl">Email</label><input class="finput" id="a-email" type="email" placeholder="you@email.com"></div>
+        <div class="fg"><label class="flbl">Password</label><input class="finput" id="a-pass" type="password" placeholder="Min 6 characters"></div>
+        <button class="btn-pri" style="width:100%;padding:13px;font-size:15px;" onclick="doSignUp()">Create Account 🚀</button>
+        <p style="font-size:11px;color:var(--ink3);text-align:center;margin-top:10px;">By joining you agree to our Terms. No spam.</p>
+      </div>
+      <div id="af-li" style="display:none;">
+        <div class="fg"><label class="flbl">Email</label><input class="finput" id="l-email" type="email" placeholder="you@email.com"></div>
+        <div class="fg"><label class="flbl">Password</label><input class="finput" id="l-pass" type="password" placeholder="Your password"></div>
+        <button class="btn-pri" style="width:100%;padding:13px;font-size:15px;" onclick="doSignIn()">Sign In</button>
+        <p style="font-size:12px;color:var(--orange);text-align:center;margin-top:12px;cursor:pointer;" onclick="forgotPw()">Forgot password?</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- POST DEAL -->
+<div class="mbg" id="m-post">
+  <div class="modal"><div class="mhandle"></div>
+    <div class="mhead"><div class="mtitle">🏹 Post a Deal</div><button class="mclose" onclick="cm('m-post')">✕</button></div>
+    <div class="mbody">
+      <div class="fg"><label class="flbl">Deal Title *</label><input class="finput" id="pd-name" type="text" placeholder="e.g. iPhone 15 Pro Max 256GB"></div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">Store *</label>
+          <select class="finput" id="pd-store"><option>Jumia</option><option>Konga</option><option>Slot</option><option>3C Hub</option><option>Pointek</option><option>Fouani</option><option>Kara</option><option>Jiji</option><option>Garmspot</option><option>Sims Nigeria</option><option>Other</option></select>
+        </div>
+        <div class="fg"><label class="flbl">Category *</label>
+          <select class="finput" id="pd-cat"><option>Smartphones</option><option>Laptops</option><option>Gaming</option><option>Electronics</option><option>Appliances</option><option>Fashion</option><option>Accessories</option><option>Other</option></select>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">Deal Price (₦) *</label><input class="finput" id="pd-price" type="number" placeholder="85000"></div>
+        <div class="fg"><label class="flbl">Original Price (₦)</label><input class="finput" id="pd-orig" type="number" placeholder="120000"></div>
+      </div>
+      <div class="fg"><label class="flbl">Deal URL *</label><input class="finput" id="pd-url" type="url" placeholder="https://jumia.com.ng/..."></div>
+      <div class="fg"><label class="flbl">Coupon Code (optional)</label><input class="finput" id="pd-coupon" type="text" placeholder="SAVE20" style="text-transform:uppercase;"></div>
+      <div class="fg"><label class="flbl">Why is this a great deal?</label><textarea class="finput" id="pd-desc" placeholder="Share your insider tip…"></textarea></div>
+      <button class="btn-pri" style="width:100%;padding:13px;font-size:15px;" onclick="submitDeal()">🔥 Post This Deal</button>
+    </div>
+  </div>
+</div>
+
+<!-- CREATE SQUAD -->
+<div class="mbg" id="m-squad">
+  <div class="modal"><div class="mhandle"></div>
+    <div class="mhead"><div class="mtitle">👥 Start a Squad Buy</div><button class="mclose" onclick="cm('m-squad')">✕</button></div>
+    <div class="mbody">
+      <div class="fg"><label class="flbl">Product Name *</label><input class="finput" id="sq-name" type="text" placeholder="e.g. Samsung 55-inch Smart TV"></div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">Solo Price (₦)</label><input class="finput" id="sq-solo" type="number" placeholder="250000" oninput="sqPrev()"></div>
+        <div class="fg"><label class="flbl">Squad Price (₦) *</label><input class="finput" id="sq-price" type="number" placeholder="200000" oninput="sqPrev()"></div>
+      </div>
+      <div class="fg"><label class="flbl">Squad Size Needed</label>
+        <div class="sq-sizes">
+          <button class="sz-btn on" onclick="setSqSz(2,this)">2 People</button>
+          <button class="sz-btn" onclick="setSqSz(3,this)">3 People</button>
+          <button class="sz-btn" onclick="setSqSz(5,this)">5 People</button>
+          <button class="sz-btn" onclick="setSqSz(10,this)">10 People</button>
+          <button class="sz-btn" onclick="setSqSz(20,this)">20 People</button>
+          <button class="sz-btn" onclick="setSqSz(50,this)">50 People</button>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">Store</label>
+          <select class="finput" id="sq-store"><option>Jumia</option><option>Konga</option><option>Slot</option><option>3C Hub</option><option>Pointek</option><option>Other</option></select>
+        </div>
+        <div class="fg"><label class="flbl">Expires In</label>
+          <select class="finput" id="sq-exp"><option value="86400000">24 Hours</option><option value="259200000">3 Days</option><option value="604800000" selected>1 Week</option><option value="1209600000">2 Weeks</option></select>
+        </div>
+      </div>
+      <div class="fg"><label class="flbl">Product URL</label><input class="finput" id="sq-url" type="url" placeholder="https://..."></div>
+      <div class="sq-prev" id="sq-prev">
+        <div class="sp-row"><span class="sp-lbl">Each person saves:</span><span class="sp-val" id="sp-save" style="color:var(--green);">₦0</span></div>
+        <div class="sp-row"><span class="sp-lbl">Group discount:</span><span class="sp-val" id="sp-disc" style="color:var(--orange);">0%</span></div>
+      </div>
+      <button class="btn-pri" style="width:100%;padding:13px;font-size:15px;" onclick="createSquad()">🚀 Launch Squad Buy</button>
+    </div>
+  </div>
+</div>
+
+<!-- JOIN SQUAD -->
+<div class="mbg" id="m-join">
+  <div class="modal" style="max-width:420px;"><div class="mhandle"></div>
+    <div class="mhead"><div class="mtitle">Join Squad</div><button class="mclose" onclick="cm('m-join')">✕</button></div>
+    <div class="mbody">
+      <div id="join-info" style="background:var(--bg);border-radius:10px;padding:13px;margin-bottom:14px;">
+        <div id="ji-name" style="font-family:var(--fd);font-size:17px;font-weight:800;letter-spacing:-.03em;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;">
+          <div><div style="font-size:9px;color:var(--ink3);text-transform:uppercase;font-weight:700;letter-spacing:.05em;">Solo Price</div><div id="ji-solo" style="font-family:var(--fm);color:var(--ink4);text-decoration:line-through;"></div></div>
+          <div><div style="font-size:9px;color:var(--green);text-transform:uppercase;font-weight:700;letter-spacing:.05em;">Your Price</div><div id="ji-price" style="font-family:var(--fm);font-size:19px;font-weight:500;color:var(--green);"></div></div>
+          <div><div style="font-size:9px;color:var(--ink3);text-transform:uppercase;font-weight:700;letter-spacing:.05em;">You Save</div><div id="ji-save" style="font-family:var(--fm);font-weight:700;color:var(--orange);"></div></div>
+        </div>
+      </div>
+      <div class="fg"><label class="flbl">Your Email</label><input class="finput" id="ji-email" type="email" placeholder="you@email.com"></div>
+      <div class="fg"><label class="flbl">Your Name</label><input class="finput" id="ji-nameinp" type="text" placeholder="Chidi Okeke"></div>
+      <div style="background:var(--bs);border-radius:9px;padding:11px;margin-bottom:13px;font-size:11px;color:var(--blue);line-height:1.5;">💡 <strong>Safe to join:</strong> You're only charged via Paystack when the squad fills up. If it doesn't complete, you're never charged.</div>
+      <button class="btn-pri" style="width:100%;padding:13px;font-size:15px;" onclick="joinSquad()">🔥 Reserve My Spot — <span id="ji-btn-price"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- GO LIVE -->
+<div class="mbg" id="m-live">
+  <div class="modal"><div class="mhandle"></div>
+    <div class="mhead"><div class="mtitle">🔴 Go Live</div><button class="mclose" onclick="cm('m-live')">✕</button></div>
+    <div class="mbody">
+      <div style="background:linear-gradient(135deg,#1a0a00,#3d0000);color:#fff;border-radius:12px;padding:14px;margin-bottom:16px;">
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;">💡 How Live Drops Work</div>
+        <div style="font-size:11px;opacity:.7;line-height:1.6;">Go live, show your product, set a flash price and a countdown timer. The community buys while you stream. Timer ends → deal closes. You earn per sale.</div>
+      </div>
+      <div class="fg"><label class="flbl">Stream Title *</label><input class="finput" id="lv-title" type="text" placeholder="e.g. iPhone 15 Flash Sale — 1 hour only!"></div>
+      <div class="fg"><label class="flbl">Product Name *</label><input class="finput" id="lv-product" type="text" placeholder="e.g. iPhone 15 128GB Black"></div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">Live Price (₦) *</label><input class="finput" id="lv-price" type="number" placeholder="700000"></div>
+        <div class="fg"><label class="flbl">Normal Price (₦)</label><input class="finput" id="lv-orig" type="number" placeholder="900000"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">Category</label>
+          <select class="finput" id="lv-cat"><option>Smartphones</option><option>Laptops</option><option>Gaming</option><option>Electronics</option><option>Appliances</option><option>Fashion</option><option>Accessories</option></select>
+        </div>
+        <div class="fg"><label class="flbl">Live Duration</label>
+          <select class="finput" id="lv-dur"><option value="1800000">30 Minutes</option><option value="3600000" selected>1 Hour</option><option value="7200000">2 Hours</option></select>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">Units Available</label><input class="finput" id="lv-units" type="number" placeholder="10"></div>
+        <div class="fg"><label class="flbl">Contact / Product URL</label><input class="finput" id="lv-url" type="text" placeholder="WhatsApp or product link"></div>
+      </div>
+      <button class="golive-btn" style="width:100%;justify-content:center;padding:13px;font-size:15px;" onclick="startLive()">🔴 Start Live Drop Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- VENDOR SIGNUP -->
+<div class="mbg" id="m-vendor">
+  <div class="modal"><div class="mhandle"></div>
+    <div class="mhead"><div class="mtitle">🏪 Open Your Store</div><button class="mclose" onclick="cm('m-vendor')">✕</button></div>
+    <div class="mbody">
+      <div class="fg"><label class="flbl">Business Name *</label><input class="finput" id="vs-name" type="text" placeholder="e.g. TechHub Nigeria"></div>
+      <div class="fg"><label class="flbl">What do you sell?</label>
+        <select class="finput" id="vs-cat"><option>Smartphones &amp; Accessories</option><option>Laptops &amp; Computers</option><option>Gaming</option><option>Home Electronics</option><option>Appliances</option><option>Fashion &amp; Clothing</option><option>Multiple Categories</option></select>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="flbl">Your Name</label><input class="finput" id="vs-owner" type="text" placeholder="Chidi Okeke"></div>
+        <div class="fg"><label class="flbl">WhatsApp Number</label><input class="finput" id="vs-phone" type="tel" placeholder="08012345678"></div>
+      </div>
+      <div class="fg"><label class="flbl">Email *</label><input class="finput" id="vs-email" type="email" placeholder="business@email.com"></div>
+      <div class="fg"><label class="flbl">Store Description</label><textarea class="finput" id="vs-desc" placeholder="Tell customers what makes your store special…"></textarea></div>
+      <button class="btn-pri" style="width:100%;padding:13px;font-size:15px;" onclick="submitVendor()">🚀 Open My Store</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHARE -->
+<div class="mbg" id="m-share">
+  <div class="modal" style="max-width:360px;"><div class="mhandle"></div>
+    <div class="mhead"><div class="mtitle">Share</div><button class="mclose" onclick="cm('m-share')">✕</button></div>
+    <div class="mbody">
+      <div id="sh-name" style="font-size:13px;font-weight:600;margin-bottom:3px;"></div>
+      <div id="sh-price" style="font-family:var(--fm);font-size:17px;color:var(--orange);margin-bottom:14px;"></div>
+      <div class="share-grid">
+        <div class="shi" onclick="shWA()"><div class="shi-ico" style="background:#dcf8c6;">💬</div><div class="shi-lbl">WhatsApp</div></div>
+        <div class="shi" onclick="shX()"><div class="shi-ico" style="background:#000;"><span style="color:#fff;font-size:14px;font-weight:900;">X</span></div><div class="shi-lbl">X/Twitter</div></div>
+        <div class="shi" onclick="shFB()"><div class="shi-ico" style="background:#e8f0fe;">📘</div><div class="shi-lbl">Facebook</div></div>
+        <div class="shi" onclick="shTG()"><div class="shi-ico" style="background:#e3f2fd;">✈️</div><div class="shi-lbl">Telegram</div></div>
+        <div class="shi" onclick="shSMS()"><div class="shi-ico" style="background:#f3e5f5;">💬</div><div class="shi-lbl">SMS</div></div>
+        <div class="shi" onclick="shCopy()"><div class="shi-ico" style="background:#f5f5f5;">🔗</div><div class="shi-lbl">Copy Link</div></div>
+        <div class="shi" onclick="shIG()"><div class="shi-ico" style="background:linear-gradient(135deg,#f09433,#dc2743,#bc1888);">📸</div><div class="shi-lbl">Instagram</div></div>
+        <div class="shi" onclick="shTT()"><div class="shi-ico" style="background:#010101;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;">♪</div><div class="shi-lbl">TikTok</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="mbg" id="m-notifs">
+  <div class="modal"><div class="mhandle"></div>
+    <div class="mhead"><div class="mtitle">🔔 Notifications</div><button class="mclose" onclick="cm('m-notifs')">✕</button></div>
+    <div>
+      <div class="ni unread"><div class="ni-ico" style="background:var(--os);">🔥</div><div><div class="ni-title">New HOT deal!</div><div class="ni-desc">iPhone 15 Pro — ₦780k, 18% off on 3C Hub</div><div class="ni-time">2 min ago</div></div></div>
+      <div class="ni unread"><div class="ni-ico" style="background:var(--gs);">👥</div><div><div class="ni-title">Squad filling up!</div><div class="ni-desc">Samsung TV squad needs 2 more members</div><div class="ni-time">1 hr ago</div></div></div>
+      <div class="ni unread"><div class="ni-ico" style="background:var(--bs);">💰</div><div><div class="ni-title">You earned ₦1,200!</div><div class="ni-desc">Someone bought through your Jumia deal link</div><div class="ni-time">3 hrs ago</div></div></div>
+      <div class="ni"><div class="ni-ico" style="background:var(--ps);">🔴</div><div><div class="ni-title">Live Drop starting!</div><div class="ni-desc">TechVendorNG is going live with iPhone deals</div><div class="ni-time">Yesterday</div></div></div>
+      <div class="ni"><div class="ni-ico" style="background:var(--os);">⚡</div><div><div class="ni-title">Price drop alert</div><div class="ni-desc">PS5 dropped to ₦320k on Slot</div><div class="ni-time">2 days ago</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyD_placeholder",
+  authDomain:"sneakerai-c96f0.firebaseapp.com",
+  databaseURL:"https://sneakerai-c96f0-default-rtdb.firebaseio.com",
+  projectId:"sneakerai-c96f0",
+  storageBucket:"sneakerai-c96f0.appspot.com",
+  messagingSenderId:"placeholder",
+  appId:"placeholder"
+});
+const db=firebase.database(), auth=firebase.auth();
+</script>
+<script>
+// ═══════════ STATE ═══════════
+var A={
+  user:null,prof:null,
+  deals:[],squads:[],lives:[],vendors:[],
+  sqSz:2,sqTarget:null,shareTarget:{},vendorPlan:'free',
+  votes:JSON.parse(localStorage.getItem('ds_v')||'{}'),
+  saved:JSON.parse(localStorage.getItem('ds_s')||'{}'),
+  follows:JSON.parse(localStorage.getItem('ds_f')||'{}'),
+  aiHist:[],pwa:null
+};
+// ═══════════ UTILS ═══════════
+function toast(m,d){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},d||3200);}
+function ngn(n){return'₦'+Math.round(n||0).toLocaleString('en-NG');}
+function ago(ts){var s=Math.floor((Date.now()-ts)/1000);if(s<60)return'just now';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';}
+function ini(n){return(n||'?').split(' ').map(function(w){return w[0]||'';}).join('').slice(0,2).toUpperCase();}
+function avc(n){return['#ff4500','#3b5bdb','#7c3aed','#00875a','#f59e0b','#e63950'][(n||'A').charCodeAt(0)%6];}
+function cm(id){document.getElementById(id).classList.remove('open');}
+function om(id){document.getElementById(id).classList.add('open');}
+function xss(s){return String(s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+// ═══════════ PWA ═══════════
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();A.pwa=e;document.getElementById('install-bar').classList.add('show');});
+window.addEventListener('appinstalled',function(){document.getElementById('install-bar').classList.remove('show');toast('🎉 DealSquad installed!');});
+function installPWA(){if(A.pwa){A.pwa.prompt();A.pwa.userChoice.then(function(r){if(r.outcome==='accepted')toast('Installing…');A.pwa=null;});}else if(/iphone|ipad/i.test(navigator.userAgent))toast('Tap Share → "Add to Home Screen" 📱');else toast('Open in Chrome on Android to install 📱');}
+// ═══════════ VIEWS ═══════════
+function sv(v){
+  document.querySelectorAll('.view').forEach(function(el){el.classList.remove('active');});
+  document.querySelectorAll('.bn').forEach(function(el){el.classList.remove('on');});
+  var vel=document.getElementById('view-'+v); if(vel)vel.classList.add('active');
+  var bel=document.getElementById('bn-'+v); if(bel)bel.classList.add('on');
+  window.scrollTo(0,0);
+  if(v==='squad')loadSquads();
+  else if(v==='live')loadLives();
+  else if(v==='vendors')loadVendors();
+  else if(v==='earn')loadLB();
+  else if(v==='profile')renderProf();
+}
+// ═══════════ AUTH ═══════════
+auth.onAuthStateChanged(function(user){
+  A.user=user;
+  var jb=document.getElementById('join-btn'),ub=document.getElementById('user-btn');
+  if(user){if(jb)jb.style.display='none';if(ub)ub.style.display='flex';loadProf(user.uid);}
+  else{if(jb)jb.style.display='flex';if(ub)ub.style.display='none';document.getElementById('prof-out').style.display='block';document.getElementById('prof-in').style.display='none';}
+});
+function openAuth(t){om('m-auth');atab(t||'signup');}
+function atab(t){
+  document.getElementById('af-su').style.display=t==='signup'?'block':'none';
+  document.getElementById('af-li').style.display=t==='login'?'block':'none';
+  document.getElementById('at-su').classList.toggle('on',t==='signup');
+  document.getElementById('at-li').classList.toggle('on',t==='login');
+}
+function doSignUp(){
+  var name=(document.getElementById('a-name').value||'').trim();
+  var uname=(document.getElementById('a-uname').value||'').trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+  var email=(document.getElementById('a-email').value||'').trim();
+  var pass=document.getElementById('a-pass').value||'';
+  if(!name||!email||!pass){toast('Fill in all fields');return;}
+  if(pass.length<6){toast('Password must be 6+ characters');return;}
+  auth.createUserWithEmailAndPassword(email,pass).then(function(c){
+    var uid=c.user.uid;
+    var p={name:name,username:uname||'user_'+uid.slice(0,5),email:email,uid:uid,joinedAt:Date.now(),dealsPosted:0,squadsJoined:0,earned:0,totalSaved:0,referralCode:'DS'+uid.slice(0,6).toUpperCase()};
+    return db.ref('ds_users/'+uid).set(p).then(function(){A.prof=p;cm('m-auth');toast('🎉 Welcome to DealSquad, '+name+'!');renderProf();});
+  }).catch(function(e){toast('❌ '+e.message);});
+}
+function doSignIn(){
+  var email=(document.getElementById('l-email').value||'').trim();
+  var pass=document.getElementById('l-pass').value||'';
+  if(!email||!pass){toast('Enter email and password');return;}
+  auth.signInWithEmailAndPassword(email,pass).then(function(){cm('m-auth');toast('Welcome back! 👋');}).catch(function(e){toast('❌ '+e.message);});
+}
+function doSignOut(){auth.signOut().then(function(){toast('Signed out');sv('feed');});}
+function forgotPw(){var e=(document.getElementById('l-email').value||'').trim();if(!e){toast('Enter your email first');return;}auth.sendPasswordResetEmail(e).then(function(){toast('Reset email sent!');}).catch(function(e){toast('❌ '+e.message);});}
+function loadProf(uid){
+  db.ref('ds_users/'+uid).once('value',function(snap){
+    A.prof=snap.val(); renderProf();
+    var ub=document.getElementById('user-btn');
+    if(ub&&A.prof){ub.textContent=ini(A.prof.name);ub.style.background=avc(A.prof.name);ub.style.color='#fff';ub.style.borderRadius='50%';}
+    var eb=document.getElementById('earn-bal');if(eb)eb.textContent=ngn(A.prof.earned||0);
+    var el=document.getElementById('earn-life');if(el)el.textContent=ngn(A.prof.earned||0);
+  });
+}
+function renderProf(){
+  if(!A.user||!A.prof){document.getElementById('prof-out').style.display='block';document.getElementById('prof-in').style.display='none';return;}
+  document.getElementById('prof-out').style.display='none';
+  document.getElementById('prof-in').style.display='block';
+  var p=A.prof,av=document.getElementById('prof-av');
+  if(av){av.textContent=ini(p.name);av.style.background=avc(p.name);}
+  var m={'prof-name':p.name,'prof-handle':'@'+(p.username||'user'),'prof-bio':p.bio||'Deal hunter 🔥 | Finding the best prices in Nigeria','ps-deals':p.dealsPosted||0,'ps-squads':p.squadsJoined||0,'ps-earned':ngn(p.earned||0),'ps-saved':ngn(p.totalSaved||0)};
+  Object.entries(m).forEach(function(e){var el=document.getElementById(e[0]);if(el)el.textContent=e[1];});
+}
+function ptab(tab,el){
+  document.querySelectorAll('.ptab').forEach(function(t){t.classList.remove('on');});el.classList.add('on');
+  var c=document.getElementById('pcontent');
+  if(tab==='deals')loadUserDeals(c);
+  else if(tab==='squads')c.innerHTML='<div class="empty"><div class="empty-ico">👥</div><div class="empty-title">No Squads</div><button class="btn-pri" onclick="sv(\'squad\')">Browse Squads</button></div>';
+  else if(tab==='saved')loadSavedDeals(c);
+}
+function loadUserDeals(c){
+  if(!A.user){c.innerHTML='';return;}
+  db.ref('ds_deals').orderByChild('postedBy').equalTo(A.user.uid).limitToLast(20).once('value',function(snap){
+    var d=[];snap.forEach(function(ch){d.push(Object.assign({key:ch.key},ch.val()));});
+    if(!d.length){c.innerHTML='<div class="empty"><div class="empty-ico">🏹</div><div class="empty-title">No Deals Yet</div><button class="btn-pri" onclick="openPostDeal()">Post a Deal</button></div>';return;}
+    c.innerHTML='<div class="dgrid" style="padding:0;">'+d.map(mkCard).join('')+'</div>';
+  });
+}
+function loadSavedDeals(c){
+  var keys=Object.keys(A.saved);
+  if(!keys.length){c.innerHTML='<div class="empty"><div class="empty-ico">❤️</div><div class="empty-title">Nothing Saved</div><div class="empty-desc">Tap ♡ on any deal to save it.</div></div>';return;}
+  var deals=A.deals.filter(function(d){return A.saved[d.key];});
+  c.innerHTML=deals.length?'<div class="dgrid" style="padding:0;">'+deals.map(mkCard).join('')+'</div>':'<div class="empty"><div class="empty-ico">❤️</div><div class="empty-title">Nothing Saved Yet</div></div>';
+}
+// ═══════════ DEALS ═══════════
+function loadDeals(filter){
+  db.ref('ds_deals').orderByChild('createdAt').limitToLast(80).once('value',function(snap){
+    var d=[];snap.forEach(function(c){d.push(Object.assign({key:c.key},c.val()));});
+    d.reverse(); if(!d.length)d=seedDeals();
+    A.deals=d; renderFeed(d,filter); renderHotStrip(d);
+  });
+}
+function mkCard(d){
+  var key=d.key||'k'+Math.random().toString(36).slice(2);
+  var price=Number(d.price||0),orig=Number(d.originalPrice||0);
+  var disc=orig>price?Math.round((1-price/orig)*100):0;
+  var poster=xss(d.posterName||'DealSquad'),store=xss(d.store||''),name=xss(d.name||'');
+  var url=d.url||d.dealUrl||'';
+  var voted=A.votes[key],isSaved=A.saved[key];
+  var img='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect fill="%23f4f3ef" width="400" height="300"/%3E%3Ctext fill="%23ccc" font-size="52" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3E🛍%3C/text%3E%3C/svg%3E';
+  return '<div class="dcard" id="dc_'+key+'">'
+    +'<img class="dc-img" src="'+(d.image||img)+'" onerror="this.src=\''+img+'\'" loading="lazy" alt="">'
+    +'<div class="dc-body"><div class="dc-meta"><span class="dc-store">'+store+'</span>'+(disc>0?'<span class="dc-disc">-'+disc+'%</span>':'')+'</div>'
+    +'<div class="dc-name">'+name+'</div>'
+    +'<div class="dc-prices"><span class="dc-price">'+ngn(price)+'</span>'+(orig>price?'<span class="dc-orig">'+ngn(orig)+'</span>':'')+'</div>'
+    +'<div class="dc-actions">'
+      +(url?'<a href="/go?store='+encodeURIComponent(d.store||'')+'&url='+encodeURIComponent(url)+'&price='+price+'" target="_blank"><button class="dca-buy">Buy Now →</button></a>':'')
+      +(d.coupon?'<button onclick="copyCoupon(\''+xss(d.coupon)+'\')" class="dca-sm" style="color:var(--orange);border-color:var(--orange);">🏷 '+xss(d.coupon)+'</button>':'')
+      +'<button onclick="openShare(\''+key+'\',\''+encodeURIComponent(d.name||'')+'\','+price+',\''+encodeURIComponent(url)+'\')" class="dca-sm">↑ Share</button>'
+      +'<button onclick="startSqFrom(\''+encodeURIComponent(d.name||'')+'\','+price+',\''+encodeURIComponent(d.store||'')+'\')" class="dca-squad">👥 Squad</button>'
+    +'</div></div>'
+    +'<div class="dc-footer"><div class="dc-poster"><div class="dp-av" style="background:'+avc(poster)+';">'+ini(poster)+'</div><div><div class="dp-name">'+poster+'</div><div class="dp-time">'+ago(d.createdAt||Date.now())+'</div></div></div>'
+    +'<div class="dc-stats">'
+      +'<button class="stat-b'+(voted?' on':'')+'" onclick="voteUp(\''+key+'\',this)">🔥 <span id="vc_'+key+'">'+( d.votes||0)+'</span></button>'
+      +'<button class="stat-b" onclick="toast(\'Comments coming soon! 💬\')">💬 '+(d.comments||0)+'</button>'
+      +'<button class="stat-b'+(isSaved?' on':'')+'" onclick="toggleSave(\''+key+'\',this)">'+(isSaved?'❤️':'♡')+'</button>'
+    +'</div></div></div>';
+}
+function renderFeed(deals,filter){
+  var g=document.getElementById('feed-grid'),e=document.getElementById('feed-empty'),lm=document.getElementById('lm-wrap');
+  var f=filter&&filter!=='all'?deals.filter(function(d){return d.category===filter;}):deals;
+  if(!f.length){g.innerHTML='';e.classList.remove('hide');if(lm)lm.style.display='none';return;}
+  e.classList.add('hide');if(lm)lm.style.display='block';
+  g.innerHTML=f.map(mkCard).join('');
+}
+function renderHotStrip(deals){
+  var s=document.getElementById('hot-scroll');if(!s)return;
+  var hot=deals.filter(function(d){return d.tag==='HOT'||d.tag==='SALE'||(d.originalPrice>d.price*1.1);}).slice(0,8);
+  if(!hot.length)hot=deals.slice(0,6);
+  if(!hot.length){document.getElementById('hot-wrap').style.display='none';return;}
+  s.innerHTML=hot.map(function(d){
+    var disc=d.originalPrice>d.price?Math.round((1-d.price/d.originalPrice)*100):0;
+    return '<div class="hot-chip" onclick="openShare(\''+d.key+'\',\''+encodeURIComponent(d.name||'')+'\','+d.price+',\''+encodeURIComponent(d.url||'')+'\')">'
+      +'<div class="hc-store">'+xss(d.store)+(disc?' · -'+disc+'%':'')+'</div>'
+      +'<div class="hc-name">'+xss(d.name).slice(0,40)+'</div>'
+      +'<div class="hc-price">'+ngn(d.price)+'</div></div>';
+  }).join('');
+}
+function filterFeed(cat,el){
+  document.querySelectorAll('.ftab').forEach(function(t){t.classList.remove('on');});el.classList.add('on');
+  renderFeed(A.deals,cat==='all'?null:cat);
+}
+function loadMore(){toast('You\'ve seen all current deals!');document.getElementById('lm-wrap').style.display='none';}
+function openPostDeal(){if(!A.user){openAuth();return;}om('m-post');}
+function submitDeal(){
+  var name=(document.getElementById('pd-name').value||'').trim();
+  var store=document.getElementById('pd-store').value;
+  var cat=document.getElementById('pd-cat').value;
+  var price=parseFloat(document.getElementById('pd-price').value||0);
+  var orig=parseFloat(document.getElementById('pd-orig').value||0);
+  var url=(document.getElementById('pd-url').value||'').trim();
+  var coupon=(document.getElementById('pd-coupon').value||'').trim().toUpperCase();
+  var desc=(document.getElementById('pd-desc').value||'').trim();
+  if(!name||!price||!url){toast('Fill in name, price and URL');return;}
+  if(!url.startsWith('http')){toast('Enter a valid URL starting with https://');return;}
+  var deal={name:name,store:store,category:cat,price:price,originalPrice:orig||0,url:url,coupon:coupon,description:desc,postedBy:A.user.uid,posterName:A.prof?A.prof.name:'Anonymous',votes:0,comments:0,createdAt:Date.now(),tag:orig>price?'SALE':'NEW'};
+  db.ref('ds_deals').push(deal).then(function(){
+    cm('m-post');toast('🔥 Deal posted! You\'ll earn when people buy through it.');
+    if(A.user)db.ref('ds_users/'+A.user.uid+'/dealsPosted').transaction(function(v){return(v||0)+1;});
+    ['pd-name','pd-price','pd-orig','pd-url','pd-coupon','pd-desc'].forEach(function(id){document.getElementById(id).value='';});
+    loadDeals();
+  }).catch(function(e){toast('❌ '+e.message);});
+}
+function voteUp(key,btn){
+  if(A.votes[key]){delete A.votes[key];db.ref('ds_deals/'+key+'/votes').transaction(function(v){return Math.max(0,(v||1)-1);});btn.classList.remove('on');var vc=document.getElementById('vc_'+key);if(vc)vc.textContent=Math.max(0,parseInt(vc.textContent||0)-1);}
+  else{A.votes[key]=true;db.ref('ds_deals/'+key+'/votes').transaction(function(v){return(v||0)+1;});btn.classList.add('on');var vc=document.getElementById('vc_'+key);if(vc)vc.textContent=parseInt(vc.textContent||0)+1;toast('🔥 Voted!');}
+  localStorage.setItem('ds_v',JSON.stringify(A.votes));
+}
+function toggleSave(key,btn){
+  if(A.saved[key]){delete A.saved[key];btn.textContent='♡';btn.classList.remove('on');toast('Removed from saved');}
+  else{A.saved[key]=true;btn.textContent='❤️';btn.classList.add('on');toast('❤️ Saved!');}
+  localStorage.setItem('ds_s',JSON.stringify(A.saved));
+}
+function copyCoupon(code){if(navigator.clipboard)navigator.clipboard.writeText(code);toast('✂️ Coupon "'+code+'" copied! Paste at checkout.');}
+// ═══════════ SQUADS ═══════════
+function loadSquads(){
+  db.ref('ds_squads').orderByChild('createdAt').limitToLast(30).once('value',function(snap){
+    var sq=[];snap.forEach(function(c){sq.push(Object.assign({key:c.key},c.val()));});
+    sq.reverse();A.squads=sq;renderSquads(sq);updateSqStats(sq);
+  });
+}
+function updateSqStats(sq){
+  var act=sq.filter(function(s){return s.expiresAt>Date.now()&&s.status!=='complete';});
+  var mem=act.reduce(function(a,s){return a+(s.joined||0);},0);
+  var savd=sq.filter(function(s){return s.status==='complete';}).reduce(function(a,s){return a+((s.soloPrice-s.price)*(s.size||0));},0);
+  var e=document.getElementById('sq-cnt');if(e)e.textContent=act.length;
+  var em=document.getElementById('sq-mem');if(em)em.textContent=mem;
+  var es=document.getElementById('sq-savd');if(es)es.textContent=Math.round(savd/1000)+'k';
+}
+function renderSquads(sq){
+  var list=document.getElementById('squads-list'),empty=document.getElementById('squads-empty');
+  var act=sq.filter(function(s){return s.expiresAt>Date.now();});
+  if(!act.length){list.innerHTML='';empty.classList.remove('hide');return;}
+  empty.classList.add('hide');list.innerHTML=act.map(mkSqCard).join('');
+}
+function mkSqCard(s){
+  var prog=Math.min(100,Math.round(((s.joined||0)/(s.size||1))*100));
+  var needed=(s.size||0)-(s.joined||0);
+  var save=(s.soloPrice||0)-(s.price||0);
+  var avs=Array.from({length:Math.min(s.joined||0,5)}).map(function(_,i){return'<div class="sqc-av" style="background:'+['#ff4500','#3b5bdb','#7c3aed','#00875a','#f59e0b'][i%5]+';">'+String.fromCharCode(65+i)+'</div>';}).join('');
+  var img='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="68" height="68"%3E%3Crect fill="%23f4f3ef" width="68" height="68"/%3E%3Ctext fill="%23ccc" font-size="28" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3E🛍%3C/text%3E%3C/svg%3E';
+  return '<div class="sq-card">'
+    +'<div class="sqc-head"><img class="sqc-img" src="'+(s.image||img)+'" onerror="this.src=\''+img+'\'" alt="">'
+    +'<div class="sqc-info"><div class="sqc-store">'+xss(s.store)+'</div><div class="sqc-name">'+xss(s.name)+'</div>'
+    +'<div class="sqc-prices"><span class="sqc-price">'+ngn(s.price)+'</span>'+(s.soloPrice>s.price?'<span class="sqc-orig">'+ngn(s.soloPrice)+'</span><span class="sqc-save">Save '+ngn(save)+'</span>':'')+'</div></div></div>'
+    +'<div class="sqc-prog-wrap"><div class="sqc-prog-lbl"><span><strong>'+(s.joined||0)+'</strong>/'+s.size+' joined</span><span style="color:'+(needed<=2?'var(--orange)':'var(--ink3)')+';font-weight:700;">'+(needed<=0?'🔥 FULL!':needed+' spots left')+'</span></div>'
+    +'<div class="sqc-bar"><div class="sqc-fill" style="width:'+prog+'%"></div></div>'
+    +'<div class="sqc-members">'+avs+(s.joined>5?'<span class="sqc-av-lbl">+'+(s.joined-5)+' more</span>':'')+'</div></div>'
+    +'<div class="sqc-foot">'+(needed>0?'<button class="sqc-join" onclick="openJoinSq(\''+s.key+'\')">Join Squad — '+ngn(s.price)+' each</button>':'<button class="sqc-join" style="background:var(--green);">✅ Full — Buying Now</button>')
+    +'<button class="sqc-share" onclick="openShareSq(\''+s.key+'\',\''+encodeURIComponent(s.name||'')+'\')">↑</button></div></div>';
+}
+function openCreateSquad(){if(!A.user){openAuth();return;}om('m-squad');}
+function setSqSz(n,btn){A.sqSz=n;document.querySelectorAll('.sz-btn').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');sqPrev();}
+function sqPrev(){
+  var solo=parseFloat(document.getElementById('sq-solo').value||0);
+  var price=parseFloat(document.getElementById('sq-price').value||0);
+  var prev=document.getElementById('sq-prev');
+  if(solo&&price&&price<solo){prev.style.display='block';document.getElementById('sp-save').textContent=ngn(solo-price);document.getElementById('sp-disc').textContent=Math.round((1-price/solo)*100)+'%';}
+  else prev.style.display='none';
+}
+function createSquad(){
+  var name=(document.getElementById('sq-name').value||'').trim();
+  var solo=parseFloat(document.getElementById('sq-solo').value||0);
+  var price=parseFloat(document.getElementById('sq-price').value||0);
+  var store=document.getElementById('sq-store').value;
+  var exp=parseInt(document.getElementById('sq-exp').value||604800000);
+  var url=(document.getElementById('sq-url').value||'').trim();
+  if(!name||!price){toast('Fill in product name and squad price');return;}
+  if(solo&&price>=solo){toast('Squad price must be lower than solo price');return;}
+  var sq={name:name,soloPrice:solo,price:price,size:A.sqSz,store:store,url:url,joined:1,createdBy:A.user.uid,creatorName:A.prof?A.prof.name:'Someone',expiresAt:Date.now()+exp,createdAt:Date.now(),status:'open'};
+  db.ref('ds_squads').push(sq).then(function(ref){
+    cm('m-squad');toast('🚀 Squad launched! Share to fill it up.');
+    if(A.user)db.ref('ds_users/'+A.user.uid+'/squadsJoined').transaction(function(v){return(v||0)+1;});
+    loadSquads();sv('squad');
+    setTimeout(function(){openShareSq(ref.key,encodeURIComponent(name));},900);
+  }).catch(function(e){toast('❌ '+e.message);});
+}
+function openJoinSq(key){
+  var sq=A.squads.find(function(s){return s.key===key;});
+  if(!sq){toast('Squad not found');return;}
+  A.sqTarget=sq;
+  document.getElementById('ji-name').textContent=sq.name;
+  document.getElementById('ji-solo').textContent=ngn(sq.soloPrice);
+  document.getElementById('ji-price').textContent=ngn(sq.price);
+  document.getElementById('ji-save').textContent=ngn((sq.soloPrice||0)-sq.price);
+  document.getElementById('ji-btn-price').textContent=ngn(sq.price);
+  om('m-join');
+}
+function joinSquad(){
+  var email=(document.getElementById('ji-email').value||'').trim();
+  var name=(document.getElementById('ji-nameinp').value||'').trim();
+  if(!email||!name){toast('Enter your name and email');return;}
+  if(!A.sqTarget)return;
+  db.ref('ds_squads/'+A.sqTarget.key+'/joined').transaction(function(v){return(v||0)+1;});
+  db.ref('ds_squads/'+A.sqTarget.key+'/emails/'+btoa(email).replace(/=/g,'')).set({name:name,email:email,joinedAt:Date.now()});
+  cm('m-join');toast('🎉 Spot reserved! You\'ll be notified when the squad is full.');
+  if(A.user)db.ref('ds_users/'+A.user.uid+'/squadsJoined').transaction(function(v){return(v||0)+1;});
+  setTimeout(loadSquads,600);
+}
+function startSqFrom(encName,price,encStore){
+  document.getElementById('sq-name').value=decodeURIComponent(encName);
+  document.getElementById('sq-solo').value=price;
+  document.getElementById('sq-price').value=Math.round(price*0.85);
+  document.getElementById('sq-store').value=decodeURIComponent(encStore);
+  sqPrev();openCreateSquad();
+}
+// ═══════════ LIVE DROPS ═══════════
+function loadLives(){
+  db.ref('ds_lives').orderByChild('createdAt').limitToLast(20).once('value',function(snap){
+    var lives=[];snap.forEach(function(c){lives.push(Object.assign({key:c.key},c.val()));});
+    lives.reverse();A.lives=lives;renderLives(lives);
+    var bdg=document.getElementById('live-bdg');
+    var act=lives.filter(function(l){return l.endsAt>Date.now();});
+    if(bdg){bdg.style.display=act.length?'block':'none';if(act.length)bdg.textContent=act.length;}
+  });
+}
+function renderLives(lives){
+  var g=document.getElementById('live-grid'),e=document.getElementById('live-empty');
+  var act=lives.filter(function(l){return l.endsAt>Date.now();});
+  if(!act.length){if(g)g.innerHTML='';e.classList.remove('hide');return;}
+  e.classList.add('hide');g.innerHTML=act.map(mkLiveCard).join('');
+}
+function mkLiveCard(l){
+  var disc=l.origPrice>l.price?Math.round((1-l.price/l.origPrice)*100):0;
+  var mins=Math.max(0,Math.round((l.endsAt-Date.now())/60000));
+  var img='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100%25" height="100%25" viewBox="0 0 640 360"%3E%3Crect fill="%230a0a0a" width="640" height="360"/%3E%3Ctext fill="%23333" font-size="72" x="50%25" y="50%25" text-anchor="middle" dy=".3em"%3E📺%3C/text%3E%3C/svg%3E';
+  return '<div class="live-card">'
+    +'<div class="lc-stream" style="background-image:url(\''+img+'\');background-size:cover;">'
+    +'<div class="lc-placeholder"><span style="font-size:52px;">📺</span><span style="font-size:11px;font-weight:600;">'+xss(l.title)+'</span></div>'
+    +'<div class="lc-live-badge"><span style="width:6px;height:6px;background:#fff;border-radius:50%;animation:livePulse 1.2s infinite;"></span> LIVE</div>'
+    +'<div class="lc-viewers">👁 '+Math.floor(Math.random()*500+50)+' watching</div></div>'
+    +'<div class="lc-body"><div class="lc-vendor"><div class="lc-vav" style="background:'+avc(l.vendorName||'V')+';">'+ini(l.vendorName||'V')+'</div>'
+    +'<div><div class="lc-vname">'+xss(l.vendorName||'Vendor')+'</div><div class="lc-vsub">Verified Seller</div></div>'
+    +'<span class="pill pill-r" style="margin-left:auto;">LIVE</span></div>'
+    +'<div class="lc-title">'+xss(l.title)+'</div>'
+    +'<div class="lc-deal"><div class="lc-price">'+ngn(l.price)+'</div>'+(l.origPrice>l.price?'<div class="lc-orig">'+ngn(l.origPrice)+'</div><span class="dc-disc">-'+disc+'%</span>':'')+'</div>'
+    +'<div class="lc-timer">⏱ <strong>'+mins+' mins</strong> left · '+(l.units||'?')+' units left</div></div>'
+    +'<div class="lc-foot">'+(l.url?'<a href="'+encodeURI(l.url)+'" target="_blank" style="flex:1;"><button class="btn-pri" style="width:100%;">🛒 Buy Now — '+ngn(l.price)+'</button></a>':'<button class="btn-pri" style="flex:1;" onclick="toast(\'Contact the vendor on WhatsApp to buy!\')">🛒 Buy Now — '+ngn(l.price)+'</button>')
+    +'<input class="lc-chat" placeholder="💬 Comment live…" onkeydown="if(event.key===\'Enter\')liveComment(this,\''+l.key+'\')" ></div></div>';
+}
+function liveComment(input,key){var msg=(input.value||'').trim();if(!msg)return;if(!A.user){toast('Sign in to comment');return;}db.ref('ds_live_comments/'+key).push({text:msg,user:A.prof?A.prof.name:'Someone',ts:Date.now()});input.value='';toast('💬 Comment sent!');}
+function liveFilter(cat){A.lives&&renderLives(cat==='all'?A.lives:A.lives.filter(function(l){return l.category===cat;}));}
+function openGoLive(){if(!A.user){openAuth();return;}om('m-live');}
+function startLive(){
+  var title=(document.getElementById('lv-title').value||'').trim();
+  var product=(document.getElementById('lv-product').value||'').trim();
+  var price=parseFloat(document.getElementById('lv-price').value||0);
+  var orig=parseFloat(document.getElementById('lv-orig').value||0);
+  var cat=document.getElementById('lv-cat').value;
+  var dur=parseInt(document.getElementById('lv-dur').value||3600000);
+  var units=parseInt(document.getElementById('lv-units').value||10);
+  var url=(document.getElementById('lv-url').value||'').trim();
+  if(!title||!price){toast('Fill in title and price');return;}
+  var live={title:title,product:product,price:price,origPrice:orig||0,category:cat,units:units,url:url,vendorId:A.user.uid,vendorName:A.prof?A.prof.name:'Vendor',status:'live',viewers:0,createdAt:Date.now(),endsAt:Date.now()+dur};
+  db.ref('ds_lives').push(live).then(function(){
+    cm('m-live');toast('🔴 You\'re LIVE! Share this with your audience.');
+    ['lv-title','lv-product','lv-price','lv-orig','lv-units','lv-url'].forEach(function(id){document.getElementById(id).value='';});
+    sv('live');loadLives();
+  }).catch(function(e){toast('❌ '+e.message);});
+}
+// ═══════════ VENDORS ═══════════
+function loadVendors(){
+  db.ref('ds_vendors').limitToLast(20).once('value',function(snap){
+    var v=[];snap.forEach(function(c){v.push(Object.assign({key:c.key},c.val()));});
+    v.reverse();if(!v.length)v=seedVendors();
+    A.vendors=v;renderVendors(v);
+  });
+}
+function renderVendors(vs){
+  var list=document.getElementById('vendors-list');
+  list.innerHTML=vs.map(mkVendorCard).join('');
+}
+function mkVendorCard(v){
+  var following=A.follows[v.key];
+  var deals=(v.recentDeals||[]).map(function(d){
+    return '<div class="vcd"><div class="vcd-img" style="background:'+avc(d.name||'x')+';display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;">🛍</div><div class="vcd-info"><div class="vcd-name">'+xss(d.name)+'</div><div class="vcd-price">'+ngn(d.price)+'</div></div></div>';
+  }).join('')||'<div style="padding:12px;font-size:12px;color:var(--ink3);">No deals yet — follow to get notified!</div>';
+  return '<div class="vc"><div class="vc-head">'
+    +'<div class="vc-logo" style="background:'+avc(v.name||'V')+';">'+ini(v.name||'V')+'</div>'
+    +'<div class="vc-info"><div class="vc-name">'+xss(v.name)+'</div>'
+    +'<div class="vc-meta">'+xss(v.category)+' · '+(v.dealsCount||0)+' deals · ⭐'+(v.rating||'4.8')+'</div>'
+    +(v.plan==='elite'||v.plan==='pro'?'<div class="vc-badge">✅ Verified Vendor</div>':'')+'</div>'
+    +'<button class="vc-follow'+(following?' on':'')+'" onclick="followVendor(\''+v.key+'\',this)">'+(following?'Following':'Follow')+'</button></div>'
+    +'<div class="vc-deals" id="vd_'+v.key+'">'+deals+'</div></div>';
+}
+function followVendor(key,btn){
+  if(!A.user){openAuth();return;}
+  if(A.follows[key]){delete A.follows[key];btn.textContent='Follow';btn.classList.remove('on');toast('Unfollowed');}
+  else{A.follows[key]=true;btn.textContent='Following';btn.classList.add('on');toast('✅ Following! You\'ll get deal alerts from this vendor.');}
+  localStorage.setItem('ds_f',JSON.stringify(A.follows));
+}
+function selPlan(plan,el){
+  A.vendorPlan=plan;
+  document.querySelectorAll('#vendor-plans .vhp').forEach(function(e){e.classList.remove('sel');});
+  el.classList.add('sel');
+}
+function openVendorSignup(){if(!A.user){openAuth();return;}om('m-vendor');}
+function submitVendor(){
+  var name=(document.getElementById('vs-name').value||'').trim();
+  var cat=document.getElementById('vs-cat').value;
+  var owner=(document.getElementById('vs-owner').value||'').trim();
+  var phone=(document.getElementById('vs-phone').value||'').trim();
+  var email=(document.getElementById('vs-email').value||'').trim();
+  var desc=(document.getElementById('vs-desc').value||'').trim();
+  if(!name||!email){toast('Fill in business name and email');return;}
+  var vendor={name:name,category:cat,owner:owner,whatsapp:phone.replace(/^0/,'234'),email:email,description:desc,plan:A.vendorPlan,uid:A.user?A.user.uid:'',dealsCount:0,rating:'5.0',joinedAt:Date.now(),verified:A.vendorPlan!=='free'};
+  db.ref('ds_vendors').push(vendor).then(function(){
+    cm('m-vendor');toast('🎉 Store created! Start posting your deals.');
+    ['vs-name','vs-owner','vs-phone','vs-email','vs-desc'].forEach(function(id){document.getElementById(id).value='';});
+    loadVendors();
+    if(A.vendorPlan!=='free'){
+      var pk='pk_live_1d3267660c9ae41a643c52a2d04493ea4e0e98ca';
+      var amt=A.vendorPlan==='pro'?500000:1500000;
+      setTimeout(function(){
+        var h=PaystackPop.setup({key:pk,email:email,amount:amt,currency:'NGN',ref:'VENDOR_'+Date.now(),
+          onSuccess:function(){toast('✅ Payment confirmed! Your '+A.vendorPlan+' store is live.');},
+          onCancel:function(){toast('Payment cancelled. You\'re on the free plan for now.');}
+        });h.openIframe();
+      },500);
+    }
+  }).catch(function(e){toast('❌ '+e.message);});
+}
+// ═══════════ LEADERBOARD ═══════════
+function loadLB(){
+  db.ref('ds_users').orderByChild('earned').limitToLast(10).once('value',function(snap){
+    var users=[];snap.forEach(function(c){users.push(c.val());});
+    users.sort(function(a,b){return(b.earned||0)-(a.earned||0);});
+    var el=document.getElementById('earn-lb');if(!el)return;
+    if(!users.length){el.innerHTML='<div style="text-align:center;padding:20px;font-size:13px;color:var(--ink3);">Be the first to earn on DealSquad! 🏆</div>';return;}
+    var medals=['🥇','🥈','🥉'];
+    el.innerHTML=users.map(function(u,i){
+      return '<div class="lb-row"><div class="lb-rank'+(i<3?' top':'')+'">'+( medals[i]||String(i+1))+'</div>'
+        +'<div class="lb-av" style="background:'+avc(u.name||'U')+';">'+ini(u.name||'U')+'</div>'
+        +'<div style="flex:1;"><div class="lb-name">'+(u.name||'Anonymous')+'</div><div class="lb-sub">'+(u.dealsPosted||0)+' deals posted</div></div>'
+        +'<div class="lb-amt">'+ngn(u.earned||0)+'</div></div>';
+    }).join('');
+  });
+}
+// ═══════════ EARN ═══════════
+function openCashout(){
+  if(!A.user||!A.prof){openAuth();return;}
+  var bal=A.prof.earned||0;
+  if(bal<5000){toast('Minimum cashout is ₦5,000. Keep earning! 💪');return;}
+  var phone=prompt('Enter your phone number for instant bank transfer:');
+  if(!phone)return;
+  db.ref('ds_cashouts').push({uid:A.user.uid,name:A.prof.name,amount:bal,phone:phone,requestedAt:Date.now(),status:'pending'});
+  toast('💸 Cashout of '+ngn(bal)+' submitted! Processing within 24 hours.');
+}
+function openReferral(){
+  if(!A.user||!A.prof){openAuth();return;}
+  var code=A.prof.referralCode||'DS'+A.user.uid.slice(0,6).toUpperCase();
+  A.shareTarget={name:'Join DealSquad with code '+code+' — we both earn ₦1,000!',price:'Use code: '+code,type:'referral',extra:code};
+  document.getElementById('sh-name').textContent='Your Referral Code: '+code;
+  document.getElementById('sh-price').textContent='You both earn ₦1,000 when they sign up & buy!';
+  om('m-share');
+}
+function shareApp(){
+  A.shareTarget={name:'DealSquad — Nigeria\'s Social Shopping App',price:'Shop together, earn real money!',type:'app'};
+  document.getElementById('sh-name').textContent='DealSquad — Find deals, squad up, earn!';
+  document.getElementById('sh-price').textContent='Nigeria\'s #1 social shopping community 🔥';
+  om('m-share');
+}
+// ═══════════ SHARE ═══════════
+function openShare(key,encName,price,encUrl){
+  A.shareTarget={key:key,name:decodeURIComponent(encName),price:price,url:decodeURIComponent(encUrl),type:'deal'};
+  document.getElementById('sh-name').textContent=(A.shareTarget.name||'').slice(0,60);
+  document.getElementById('sh-price').textContent=ngn(price);
+  om('m-share');
+}
+function openShareSq(key,encName){
+  A.shareTarget={key:key,name:decodeURIComponent(encName),type:'squad'};
+  document.getElementById('sh-name').textContent='Squad: '+(A.shareTarget.name||'').slice(0,50);
+  document.getElementById('sh-price').textContent='Join my squad and save big!';
+  om('m-share');
+}
+function getShareText(){
+  var base=window.location.origin;
+  if(A.shareTarget.type==='squad')return'👥 Join my Squad Buy on DealSquad!\n\n'+A.shareTarget.name+'\n\nWe buy together for a group discount:\n'+base+'/?squad='+A.shareTarget.key+'\n\n#DealSquad #Nigeria';
+  if(A.shareTarget.type==='referral')return'🎁 Join DealSquad with my code '+A.shareTarget.extra+' — we BOTH earn ₦1,000!\n\nNigeria\'s best deal app:\n'+base+'/?ref='+A.shareTarget.extra+'\n\n#DealSquad';
+  if(A.shareTarget.type==='app')return'🔥 DealSquad — Nigeria\'s Social Shopping Community!\n\nFind deals, squad up for group discounts, earn real money.\n\n'+base+'\n\n#DealSquad';
+  return'🔥 Found a hot deal on DealSquad!\n\n'+A.shareTarget.name+' — '+ngn(A.shareTarget.price)+'\n\nGet it here: '+base+'/?deal='+A.shareTarget.key+'\n\n#DealSquad #Nigeria';
+}
+function shWA(){window.open('https://wa.me/?text='+encodeURIComponent(getShareText()),'_blank');cm('m-share');}
+function shX(){window.open('https://x.com/intent/tweet?text='+encodeURIComponent(getShareText()),'_blank');cm('m-share');}
+function shFB(){window.open('https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(window.location.href),'_blank');cm('m-share');}
+function shTG(){window.open('https://t.me/share/url?url='+encodeURIComponent(window.location.href)+'&text='+encodeURIComponent(getShareText()),'_blank');cm('m-share');}
+function shSMS(){window.open('sms:?body='+encodeURIComponent(getShareText()),'_blank');cm('m-share');}
+function shIG(){if(navigator.clipboard)navigator.clipboard.writeText(getShareText());toast('📋 Copied — paste it on Instagram!');cm('m-share');}
+function shTT(){if(navigator.clipboard)navigator.clipboard.writeText(getShareText());toast('📋 Copied — paste it on TikTok!');cm('m-share');}
+function shCopy(){
+  if(navigator.clipboard)navigator.clipboard.writeText(getShareText());
+  else{var ta=document.createElement('textarea');ta.value=getShareText();document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);}
+  toast('🔗 Copied to clipboard!');cm('m-share');
+}
+// ═══════════ SEARCH ═══════════
+function onBarSearch(q){if(q.length>1){sv('search');var si=document.getElementById('search-main');if(si){si.value=q;runSearch(q);}}}
+function runSearch(q){
+  var g=document.getElementById('search-grid'),tr=document.getElementById('search-trending');
+  if(!q||q.length<2){if(g)g.innerHTML='';if(tr)tr.style.display='block';return;}
+  if(tr)tr.style.display='none';
+  var ql=q.toLowerCase();
+  var res=A.deals.filter(function(d){return(d.name||'').toLowerCase().includes(ql)||(d.store||'').toLowerCase().includes(ql)||(d.category||'').toLowerCase().includes(ql);});
+  if(!res.length){if(g)g.innerHTML='<div style="text-align:center;padding:40px 20px;"><div style="font-size:48px;margin-bottom:12px;">🔍</div><div style="font-family:var(--fd);font-size:18px;font-weight:800;margin-bottom:8px;">No results for "'+xss(q)+'"</div><div style="font-size:13px;color:var(--ink3);margin-bottom:16px;">Be the first to post this deal!</div><button class="btn-pri" onclick="openPostDeal()">Post This Deal</button></div>';return;}
+  if(g)g.innerHTML=res.slice(0,20).map(mkCard).join('');
+}
+function qs(q){var si=document.getElementById('search-main');if(si){si.value=q;runSearch(q);}}
+// ═══════════ NOTIFICATIONS ═══════════
+function openNotifs(){om('m-notifs');document.getElementById('notif-bdg').style.display='none';}
+// ═══════════ AI CHAT ═══════════
+function toggleAI(){var w=document.getElementById('ai-win');w.classList.toggle('open');if(w.classList.contains('open'))setTimeout(function(){var i=document.getElementById('ai-inp');if(i)i.focus();},100);}
+async function sendAI(){
+  var inp=document.getElementById('ai-inp');
+  var msg=(inp.value||'').trim();if(!msg)return;
+  inp.value='';addAIMsg(msg,'u');
+  A.aiHist.push({role:'user',content:msg});
+  var msgs=document.getElementById('ai-msgs');
+  var typing=document.createElement('div');
+  typing.className='ai-typing';typing.innerHTML='<span></span><span></span><span></span>';
+  msgs.appendChild(typing);msgs.scrollTop=msgs.scrollHeight;
+  var deals=A.deals.slice(0,60).map(function(d){return'• '+d.name+' — '+ngn(d.price)+(d.originalPrice>d.price?' ('+Math.round((1-d.price/d.originalPrice)*100)+'% off)':'')+' on '+(d.store||'');}).join('\n');
+  var sys='You are SquadAI, DealSquad Nigeria\'s AI shopping assistant. Help Nigerians find deals, compare prices, understand products, decide what to buy, and use DealSquad features (Squad Buys, Live Drops, Vendor stores, Earn tab). Always use Naira (₦). Be warm, specific and concise — under 120 words. No markdown headers or bullet points.\n\nLIVE DEALS ON DEALSQUAD:\n'+(deals||'No deals loaded yet — suggest the user browse the feed.');
+  try{
+    var res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemPrompt:sys,messages:A.aiHist.slice(-10)})});
+    typing.remove();
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    var data=await res.json();
+    if(data.error)throw new Error(data.error);
+    var reply=data.reply||'Sorry, couldn\'t get a response. Try again!';
+    A.aiHist.push({role:'assistant',content:reply});
+    addAIMsg(reply,'b');
+  }catch(e){typing.remove();addAIMsg(aiFallback(msg),'b');}
+}
+function addAIMsg(text,who){
+  var msgs=document.getElementById('ai-msgs');
+  var div=document.createElement('div');div.className='ai-msg '+who;div.textContent=text;
+  msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+}
+function aiFallback(q){
+  var ql=q.toLowerCase();
+  var m=A.deals.filter(function(d){return(d.name||'').toLowerCase().includes(ql)||(d.category||'').toLowerCase().includes(ql);}).slice(0,3);
+  if(m.length)return'Found '+m.length+' matching deals! Best pick: '+m[0].name+' at '+ngn(m[0].price)+' on '+m[0].store+'. Check the feed for all options! 🔥';
+  if(ql.includes('squad')||ql.includes('group'))return'Squad Buys: go to the 👥 Squads tab, tap "Start a New Squad Buy", set your squad price and size, then share the link. When it fills up, everyone buys together at the lower price!';
+  if(ql.includes('earn')||ql.includes('money'))return'Earn on DealSquad: 1) Post deals (2% commission per buy) 2) Start Squad Buys (₦500 per completed squad) 3) Run Live Drops (earn per sale) 4) Refer friends (₦1,000 each). Check the 💰 Earn tab!';
+  if(ql.includes('live'))return'Live Drops: Vendors go live in the 🔴 Live tab, show products and drop prices for a limited time. Tap "Go Live & Drop a Deal" to run your own and earn per sale!';
+  if(ql.includes('vendor')||ql.includes('sell'))return'Open your vendor store in the 🏪 Vendors tab. Starter plan is free (5 listings). Pro is ₦5k/mo for unlimited listings + verified badge. Elite at ₦15k/mo includes featured placement and live drop access!';
+  return'I can help you find deals, compare prices, understand Squad Buys, or figure out how to earn on DealSquad! Browse the feed for the best deals across Jumia, Konga, Slot and more. 🔥';
+}
+// ═══════════ SEED DATA ═══════════
+function seedDeals(){
+  return [
+    {key:'s1',name:'Tecno Camon 30 Pro 5G 256GB',store:'Jumia',category:'Smartphones',price:189000,originalPrice:240000,tag:'HOT',votes:34,comments:8,createdAt:Date.now()-3600000,posterName:'DealSquad',url:'https://www.jumia.com.ng/smartphones/'},
+    {key:'s2',name:'HP Victus Gaming Laptop 15.6" i5',store:'Slot',category:'Laptops',price:389000,originalPrice:480000,tag:'SALE',votes:22,comments:5,createdAt:Date.now()-7200000,posterName:'TechHunter_NG',url:'https://www.slot.ng/laptops/'},
+    {key:'s3',name:'Sony PlayStation 5 Slim Console',store:'Konga',category:'Gaming',price:510000,originalPrice:600000,tag:'SALE',votes:67,comments:14,createdAt:Date.now()-10800000,posterName:'GamerNG',url:'https://www.konga.com/'},
+    {key:'s4',name:'Samsung 55" Crystal 4K Smart TV',store:'Fouani',category:'Electronics',price:320000,originalPrice:420000,tag:'HOT',votes:45,comments:9,createdAt:Date.now()-14400000,posterName:'HomeDealsNG',url:'https://www.fouani.com/'},
+    {key:'s5',name:'iPhone 15 Pro 128GB Natural Titanium',store:'3C Hub',category:'Smartphones',price:780000,originalPrice:920000,tag:'SALE',votes:89,comments:23,createdAt:Date.now()-18000000,posterName:'iDealNG',url:'https://www.slot.ng/'},
+    {key:'s6',name:'Thermocool 2HP Split Air Conditioner',store:'Pointek',category:'Appliances',price:185000,originalPrice:240000,tag:'HOT',votes:31,comments:6,createdAt:Date.now()-21600000,posterName:'HomeNG',url:'https://www.pointek.com.ng/'},
+    {key:'s7',name:'MacBook Air M2 13" 256GB Space Gray',store:'Slot',category:'Laptops',price:890000,originalPrice:1100000,tag:'SALE',votes:52,comments:11,createdAt:Date.now()-25200000,posterName:'MacLover',url:'https://www.slot.ng/'},
+    {key:'s8',name:'Xiaomi Redmi Note 13 Pro 5G 256GB',store:'Kara',category:'Smartphones',price:145000,originalPrice:180000,tag:'NEW',votes:28,comments:4,createdAt:Date.now()-28800000,posterName:'BudgetDealsNG',url:'https://www.kara.com.ng/'},
+    {key:'s9',name:'JBL Charge 5 Portable Bluetooth Speaker',store:'Garmspot',category:'Accessories',price:67000,originalPrice:95000,tag:'HOT',votes:19,comments:3,createdAt:Date.now()-32400000,posterName:'AudioNG',url:'https://www.garmspot.com.ng/'},
+    {key:'s10',name:'Microsoft Xbox Series X 1TB',store:'Sims Nigeria',category:'Gaming',price:480000,originalPrice:560000,tag:'SALE',votes:38,comments:7,createdAt:Date.now()-36000000,posterName:'GamerNG',url:'https://www.simsng.com/'},
+    {key:'s11',name:'Samsung Galaxy S24 128GB',store:'Jumia',category:'Smartphones',price:420000,originalPrice:520000,tag:'SALE',votes:55,comments:12,createdAt:Date.now()-39600000,posterName:'TechNG',url:'https://www.jumia.com.ng/'},
+    {key:'s12',name:'LG 43" FHD Smart TV WebOS',store:'Konga',category:'Electronics',price:190000,originalPrice:250000,tag:'HOT',votes:24,comments:5,createdAt:Date.now()-43200000,posterName:'HomePlusNG',url:'https://www.konga.com/'},
+  ];
+}
+function seedVendors(){
+  return [
+    {key:'v1',name:'TechHub Lagos',category:'Smartphones & Accessories',description:'Premium phone dealer in Lagos. 100% genuine products, same-day delivery on the island.',plan:'elite',dealsCount:34,rating:'4.9',recentDeals:[{name:'iPhone 15 Pro',price:785000},{name:'Samsung S24',price:450000},{name:'AirPods Pro',price:125000}]},
+    {key:'v2',name:'CompVillage NG',category:'Laptops & Computers',description:'Computer Village\'s top laptop dealer now online. Full warranty on all products. From ₦150k upwards.',plan:'pro',dealsCount:22,rating:'4.7',recentDeals:[{name:'HP EliteBook 840',price:320000},{name:'Dell Inspiron 15',price:285000}]},
+    {key:'v3',name:'GameZone Abuja',category:'Gaming',description:'Your #1 gaming store in Abuja FCT. PS5, Xbox, Nintendo and accessories. Fast delivery.',plan:'pro',dealsCount:15,rating:'4.8',recentDeals:[{name:'PS5 Slim',price:512000},{name:'FIFA 25 PS5',price:28000}]},
+  ];
+}
+// ═══════════ DEEP LINKS ═══════════
+function handleDeepLinks(){
+  var p=new URLSearchParams(window.location.search);
+  var ref=p.get('ref'),squad=p.get('squad');
+  if(ref){localStorage.setItem('ds_ref',ref);toast('🎁 Referral code applied! You\'ll both earn ₦1,000.');}
+  if(squad)setTimeout(function(){sv('squad');},600);
+}
+// ═══════════ INIT ═══════════
+document.addEventListener('DOMContentLoaded',function(){
+  loadDeals();
+  handleDeepLinks();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');
+  document.querySelectorAll('.mbg').forEach(function(bg){bg.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});});
+  setTimeout(function(){
+    db.ref('ds_lives').orderByChild('endsAt').startAt(Date.now()).limitToFirst(5).once('value',function(snap){
+      var cnt=0;snap.forEach(function(){cnt++;});
+      var bdg=document.getElementById('live-bdg');
+      if(bdg&&cnt>0){bdg.style.display='block';bdg.textContent=cnt;}
+    });
+  },2000);
+});
+</script>
+</body>
+</html>
